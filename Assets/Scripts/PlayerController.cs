@@ -20,6 +20,13 @@ public class PlayerController : MonoBehaviour
 
     public Vector2 FeetPosition => (Vector2)transform.position + new Vector2(0f, footOffset);
 
+    // Door assist (set by GameManager): pushing up near the doorway lines the runner up with the door,
+    // so they slide in instead of getting stuck on the wall beside it (hard to aim on a phone).
+    [HideInInspector] public bool doorAssist;
+    [HideInInspector] public float doorX;          // centre of the door
+    [HideInInspector] public float doorEntranceY;  // house front (bottom of the door)
+    [HideInInspector] public float doorAssistRange = 1.1f;
+
     private Rigidbody2D rb;
     private SpriteRenderer spriteRenderer;
     private Vector2 movement;
@@ -83,8 +90,17 @@ public class PlayerController : MonoBehaviour
             target.y = Mathf.Clamp(target.y, bounds.yMin, bounds.yMax);
         }
 
-        // Walls: move one axis at a time so the runner slides along a wall instead of sticking to it.
         Vector2 current = rb.position;
+
+        if (doorAssist && movement.y > 0.1f)
+        {
+            float feetY = current.y + footOffset;
+            float dx = doorX - target.x;
+            if (feetY > doorEntranceY - 1f && feetY < doorEntranceY + 0.3f && Mathf.Abs(dx) < doorAssistRange)
+                target.x = Mathf.MoveTowards(target.x, doorX, moveSpeed * Time.fixedDeltaTime);
+        }
+
+        // Walls: move one axis at a time so the runner slides along a wall instead of sticking to it.
         if (!IsBlocked(current))
         {
             if (IsBlocked(new Vector2(target.x, current.y))) target.x = current.x;

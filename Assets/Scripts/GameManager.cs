@@ -259,6 +259,10 @@ public class GameManager : MonoBehaviour
         doorClearZone = Rect.MinMaxRect(door.center.x - halfWidth, Mathf.Min(house.min.y - 1.6f, topLineY - 1.2f),
                                         door.center.x + halfWidth, house.min.y + 0.1f);
 
+        player.doorAssist = true;
+        player.doorX = door.center.x;
+        player.doorEntranceY = house.min.y;
+
         // Score when the feet are doorEnterDepth inside the doorway.
         topGoalY = door.min.y + doorEnterDepth - player.footOffset;
         if (topGoalY <= topLineY) Debug.LogWarning("GameManager: the top guard line is inside the house door.");
