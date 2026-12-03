@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Student** | ESPINOCILLA, Edgardo – _StudentNumber_ |
+| **Student** | ESPINOCILLA, Edgardo – 23-11250 |
 | **Course** | MOBILE DEV 002 – Advanced Mobile Application Development (Weeks 13–18) |
 | **Theme** | Philippine Games and Sports |
 | **Platform** | Android 8.0+ (API 26), landscape, ARM64 (primary); Windows (editor) |

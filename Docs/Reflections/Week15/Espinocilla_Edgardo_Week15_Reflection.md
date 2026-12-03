@@ -1,5 +1,6 @@
 # Week 15 Self-Assessment and Reflection (DRAFT)
 
+**Student:** ESPINOCILLA, Edgardo – 23-11250  
 **Game title:** Patintero Pixel Adventure · **Theme:** Philippine Games and Sports · **Week:** 15
 **Task(s):** AS3 Milestone: Testing, Defect Correction and Acceptance
 **Repository:** https://github.com/Yangchen21A/PatinteroGame (branch `main`) · **Commit:** `50eed81`, `cb21d46`, `ec05efc`, `861fd4e` · **Build:** 1.0.0

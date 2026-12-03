@@ -1,5 +1,6 @@
 # Week 17 Self-Assessment and Reflection (DRAFT)
 
+**Student:** ESPINOCILLA, Edgardo – 23-11250  
 **Game title:** Patintero Pixel Adventure · **Theme:** Philippine Games and Sports · **Week:** 17
 **Task(s):** PT7 Final Game Refinement and Release Candidate
 **Repository:** https://github.com/Yangchen21A/PatinteroGame (branch `main`) · **Commit:** `50eed81`, `0c7fba9`, `861fd4e`, `bb7c177` · **Build:** 1.0.0

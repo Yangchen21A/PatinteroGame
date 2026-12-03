@@ -1,5 +1,6 @@
 # Week 14 Self-Assessment and Reflection (DRAFT)
 
+**Student:** ESPINOCILLA, Edgardo – 23-11250  
 **Game title:** Patintero Pixel Adventure · **Theme:** Philippine Games and Sports · **Week:** 14
 **Task(s):** PT6 Cross-Platform Gameplay and Usability/Accessibility
 **Repository:** https://github.com/Yangchen21A/PatinteroGame (branch `main`) · **Commit:** `ff6910a`, `50eed81`, `867591e` · **Build:** 1.0.0

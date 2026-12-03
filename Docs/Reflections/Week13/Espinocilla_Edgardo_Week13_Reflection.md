@@ -1,5 +1,6 @@
 # Week 13 Self-Assessment and Reflection (DRAFT)
 
+**Student:** ESPINOCILLA, Edgardo – 23-11250  
 **Game title:** Patintero Pixel Adventure · **Theme:** Philippine Games and Sports · **Week:** 13
 **Task(s):** PT5 Player Profile Service · SA5 Theme and Player Analysis
 **Repository:** https://github.com/Yangchen21A/PatinteroGame (branch `main`) · **Commit:** `9c837ff`, `a37535b` · **Build:** 1.0.0

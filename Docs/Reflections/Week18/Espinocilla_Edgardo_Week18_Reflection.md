@@ -1,5 +1,6 @@
 # Week 18 Self-Assessment and Reflection (DRAFT)
 
+**Student:** ESPINOCILLA, Edgardo – 23-11250  
 **Game title:** Patintero Pixel Adventure · **Theme:** Philippine Games and Sports · **Week:** 18
 **Task(s):** PA2 Final Demonstration and Defense
 **Repository:** https://github.com/Yangchen21A/PatinteroGame (branch `main`) · **Commit:** _[final commit / tag]_ · **Build:** 1.0.0
