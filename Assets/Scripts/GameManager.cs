@@ -54,6 +54,11 @@ public class GameManager : MonoBehaviour
     public int Lives => Run?.Lives ?? 0;
     public int PointsToWin => Run?.PointsToWin ?? pointsToWin;
     public bool HeadingUp => Run?.HeadingUp ?? true;
+
+    /// <summary>Local 2-player mode: player 1 is the runner, player 2 steers one tagger.</summary>
+    public bool TwoPlayer { get; private set; }
+    /// <summary>The tagger player 2 controls right now (null in 1-player mode).</summary>
+    public Tagger P2Tagger { get; private set; }
     public float RunSeconds { get; private set; }
     public bool LastRunWasNewBest { get; private set; }
     public string FlashMessage => Time.time < flashUntil ? flashMessage : null;
@@ -101,6 +106,7 @@ public class GameManager : MonoBehaviour
         if (GetComponent<GameUI>() == null) gameObject.AddComponent<GameUI>();
         if (GetComponent<TouchJoystick>() == null) gameObject.AddComponent<TouchJoystick>();
         if (GetComponent<PerformanceMonitor>() == null) gameObject.AddComponent<PerformanceMonitor>();
+        if (GetComponent<TwoPlayerInput>() == null) gameObject.AddComponent<TwoPlayerInput>();
     }
 
     private void OnDestroy()
@@ -313,15 +319,24 @@ public class GameManager : MonoBehaviour
     public void QuitToMenu()
     {
         Run = null;
+        SetPlayer2Tagger(null);
         player.Teleport(playerStart);
         foreach (var t in taggers) t.ResetToHome();
         if (bot != null) bot.ResetToHome();
         SetState(State.Menu);
     }
 
-    /// <summary>Starts a new run (shows the "ready" screen first).</summary>
+    /// <summary>Starts a new run in 1-player or local 2-player mode.</summary>
+    public void StartRun(bool twoPlayer)
+    {
+        TwoPlayer = twoPlayer;
+        StartRun();
+    }
+
+    /// <summary>Starts a new run in the current mode (shows the "ready" screen first).</summary>
     public void StartRun()
     {
+        SetPlayer2Tagger(null);
         var difficulty = (Difficulty)GameServices.Settings.difficulty;
         int lives = startingLives;
         switch (difficulty)
@@ -436,6 +451,7 @@ public class GameManager : MonoBehaviour
         }
 
         UpdateDoorway();
+        if (TwoPlayer) UpdatePlayer2();
 
         if (Time.time < invulnerableUntil) return;
 
@@ -485,8 +501,53 @@ public class GameManager : MonoBehaviour
         Flash("TAGGED! Back to the start.");
     }
 
+    /// <summary>
+    /// 2-player mode: player 2 steers the tagger guarding the line the runner has to cross next
+    /// (switching automatically as the runner advances); the other taggers stay on AI.
+    /// </summary>
+    private void UpdatePlayer2()
+    {
+        float y = player.transform.position.y;
+        bool up = Run.HeadingUp;
+        Tagger best = null;
+        float bestLine = 0f;
+        foreach (var t in taggers)
+        {
+            if (t.axis != Tagger.LineAxis.Horizontal) continue;
+            float lineY = t.HomeY;
+            bool ahead = up ? lineY > y : lineY < y;
+            if (!ahead) continue;
+            if (best == null || (up ? lineY < bestLine : lineY > bestLine)) { best = t; bestLine = lineY; }
+        }
+        if (best == null) best = P2Tagger; // past every line: keep the last one
+        if (best == null) // e.g. right at the start: the nearest line
+            foreach (var t in taggers)
+                if (t.axis == Tagger.LineAxis.Horizontal &&
+                    (best == null || Mathf.Abs(t.HomeY - y) < Mathf.Abs(best.HomeY - y))) best = t;
+
+        SetPlayer2Tagger(best);
+        if (P2Tagger != null) P2Tagger.humanInput = TwoPlayerInput.Instance != null ? TwoPlayerInput.Instance.Value : 0f;
+    }
+
+    private void SetPlayer2Tagger(Tagger t)
+    {
+        if (P2Tagger == t) return;
+        if (P2Tagger != null) P2Tagger.SetHumanControlled(false);
+        P2Tagger = t;
+        if (P2Tagger != null) P2Tagger.SetHumanControlled(true);
+    }
+
     private void EndRun(bool won)
     {
+        SetPlayer2Tagger(null);
+        if (TwoPlayer)
+        {
+            // A 2-player match is not a solo run: don't put it on the profile / leaderboard.
+            Sfx.Play(Sfx.Sound.Win);
+            LastRunWasNewBest = false;
+            SetState(won ? State.Won : State.Lost);
+            return;
+        }
         Sfx.Play(won ? Sfx.Sound.Win : Sfx.Sound.Lose);
         LastRunWasNewBest = GameServices.Save.RecordRun(Run.Score, won, RunSeconds);
         SetState(won ? State.Won : State.Lost);

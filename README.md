@@ -15,6 +15,7 @@ A pixel-art digital version of **Patintero**, the Filipino street game. You are 
 - The house walls are solid; the door is the only way in, and stepping into it scores the "up" point.
 - The grass between two lines is a safe gap: wait there for an opening, then dash.
 - A green **bot teammate** waits by your next line, on the other side, and lures the tagger away (taggers chase whichever runner is closest to their line). It can't be tagged or score; turn it off in Settings.
+- **2 PLAYERS: Runner vs Tagger** (local, same phone/keyboard): player 1 runs (left half of the screen / WASD); player 2 steers the tagger with the white ring, which is always the one guarding the runner's next line (right half of the screen, drag left/right / arrows or J/L). The other taggers stay on AI. 2-player games are not recorded on the profile or leaderboard.
 
 ## Install
 - **APK:** copy `Espinocilla_Patintero_v<version>.apk` to an Android phone → allow "Install unknown apps" → install.
@@ -25,6 +26,7 @@ A pixel-art digital version of **Patintero**, the Filipino street game. You are 
 | Action | Phone | Keyboard |
 |---|---|---|
 | Move | Touch & drag anywhere (floating joystick) | WASD / Arrows |
+| Player 2 tagger (2-player mode) | Drag left/right on the right half | Arrows / J, L (runner uses WASD) |
 | Start | START button | Space / Enter |
 | Pause | II button / Back | P / Esc |
 | Retry | Play again | R |

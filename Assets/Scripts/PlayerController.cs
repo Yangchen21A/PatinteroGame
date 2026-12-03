@@ -47,7 +47,15 @@ public class PlayerController : MonoBehaviour
         }
 
         // Keyboard (desktop) ...
-        Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+        Vector2 input;
+        var gm = GameManager.Instance;
+        if (gm != null && gm.TwoPlayer)
+        {
+            // 2-player mode: the arrow keys belong to player 2 (the tagger), so the runner uses WASD only.
+            input = new Vector2((Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f),
+                                (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f));
+        }
+        else input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         if (input.sqrMagnitude > 1f) input.Normalize();
 
         // ... or the on-screen joystick (Week 14: mobile touch input). Analog: a small push walks slowly.

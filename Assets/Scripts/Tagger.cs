@@ -38,16 +38,32 @@ public class Tagger : MonoBehaviour
     {
         if (target == null || !GameManager.IsPlaying) return;
 
-        // Delayed tracking so a quick runner can fake the tagger out.
-        float wanted = Coordinate(ChooseTarget().position);
-        float lerp = reactionTime <= 0f ? 1f : Time.deltaTime / reactionTime;
-        trackedTarget = Mathf.Lerp(trackedTarget, wanted, Mathf.Clamp01(lerp));
-
         Vector3 p = transform.position;
         float current = Coordinate(p);
-        float desired = Mathf.Clamp(trackedTarget, min, max);
-        if (keepClear) desired = AvoidClearZone(desired, current, p);
-        float next = Mathf.MoveTowards(current, desired, speed * Time.deltaTime);
+        float desired, moveSpeed = speed;
+
+        if (humanControlled)
+        {
+            // 2-player mode: player 2 steers this tagger along its line (same top speed as the AI).
+            desired = humanInput > 0f ? max : (humanInput < 0f ? min : current);
+            moveSpeed = speed * Mathf.Abs(humanInput);
+            trackedTarget = current; // so the AI picks up smoothly from here when control switches back
+        }
+        else
+        {
+            // Delayed tracking so a quick runner can fake the tagger out.
+            float wanted = Coordinate(ChooseTarget().position);
+            float lerp = reactionTime <= 0f ? 1f : Time.deltaTime / reactionTime;
+            trackedTarget = Mathf.Lerp(trackedTarget, wanted, Mathf.Clamp01(lerp));
+            desired = Mathf.Clamp(trackedTarget, min, max);
+        }
+
+        if (keepClear)
+        {
+            float clear = AvoidClearZone(desired, current, p);
+            if (!Mathf.Approximately(clear, desired)) { desired = clear; moveSpeed = speed; }
+        }
+        float next = Mathf.MoveTowards(current, desired, moveSpeed * Time.deltaTime);
 
         if (axis == LineAxis.Horizontal) p.x = next; else p.y = next;
         transform.position = p;
@@ -74,13 +90,40 @@ public class Tagger : MonoBehaviour
             if (position.x < clearZone.xMin || position.x > clearZone.xMax) return desired;
             lo = clearZone.yMin; hi = clearZone.yMax;
         }
-        if (desired <= lo || desired >= hi) return desired; // already wants to be outside
+        // Outside the zone: may move freely on its own side but not into (or through) the zone.
+        if (current <= lo) return Mathf.Min(desired, lo);
+        if (current >= hi) return Mathf.Max(desired, hi);
 
+        // Inside the zone: leave by the nearer edge it can actually reach.
         bool loOk = lo >= min, hiOk = hi <= max;
-        if (loOk && (current <= lo || !hiOk)) return lo;    // stay on (or go to) the low side
-        if (hiOk && (current >= hi || !loOk)) return hi;    // stay on (or go to) the high side
-        if (loOk && hiOk) return desired - lo < hi - desired ? lo : hi; // inside: leave by the nearer edge
+        if (loOk && hiOk) return current - lo < hi - current ? lo : hi;
+        if (loOk) return lo;
+        if (hiOk) return hi;
         return desired;
+    }
+
+    // ---------------- 2-player mode ----------------
+
+    [HideInInspector] public bool humanControlled;
+    [HideInInspector] public float humanInput; // -1..1 along the line
+
+    private Color ringColor = Color.white;
+    private bool ringShown;
+
+    /// <summary>Marks this tagger as player 2's (white ring, always visible) or back to AI.</summary>
+    public void SetHumanControlled(bool on)
+    {
+        if (humanControlled == on) return;
+        humanControlled = on;
+        if (!on) humanInput = 0f;
+        RefreshRing();
+    }
+
+    private void RefreshRing()
+    {
+        if (ring == null) return;
+        ring.enabled = ringShown || humanControlled;
+        ring.color = humanControlled ? new Color(1f, 1f, 1f, 0.85f) : ringColor;
     }
 
     /// <summary>The runner (player or bot) closest to this tagger's line, with hysteresis.</summary>
@@ -140,9 +183,13 @@ public class Tagger : MonoBehaviour
 
         float parentScale = Mathf.Max(0.0001f, transform.lossyScale.x);
         ring.transform.localScale = Vector3.one * (tagRadius * 2f / parentScale);
-        ring.color = new Color(color.r, color.g, color.b, 0.55f);
-        ring.enabled = showRing;
+        ringColor = new Color(color.r, color.g, color.b, 0.55f);
+        ringShown = showRing;
+        RefreshRing();
     }
+
+    /// <summary>The y of the line this tagger guards (horizontal taggers).</summary>
+    public float HomeY => homePosition.y;
 
     private float Coordinate(Vector3 v) => axis == LineAxis.Horizontal ? v.x : v.y;
 }

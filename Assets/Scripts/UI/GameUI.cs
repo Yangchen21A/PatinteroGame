@@ -243,7 +243,8 @@ public class GameUI : MonoBehaviour
         GUILayout.Label($"Hi, {p.displayName}!   Best score: {p.bestScore}   Wins: {p.wins}/{p.gamesPlayed}", center);
         if (!string.IsNullOrEmpty(GameServices.Save.LastError)) GUILayout.Label("! " + GameServices.Save.LastError, small);
         Space();
-        if (Button("PLAY")) gm.StartRun();
+        if (Button("PLAY (1 player)")) gm.StartRun(false);
+        if (Button("2 PLAYERS: Runner vs Tagger")) gm.StartRun(true);
         if (Button("How to play")) Go(Screen2.HowToPlay);
         if (Button("Leaderboard")) Go(Screen2.Leaderboard);
         if (Button("Settings")) { settingsReturn = Screen2.MainMenu; settingsFromPause = false; Go(Screen2.Settings); }
@@ -275,6 +276,9 @@ public class GameUI : MonoBehaviour
             "   Your GREEN teammate (bot) waits by the next line on the other side to lure the tagger away. (Settings: Bot teammate)\n" +
             "4. If a tagger touches you (inside its ring) you lose a life and go back to the start.\n" +
             "5. Score " + gm.pointsToWin + " points to win. Taggers get faster after every point.\n\n" +
+            "2 PLAYERS (same phone): player 1 is the RUNNER, player 2 steers the tagger with the WHITE ring - always the one on the\n" +
+            "   runner's next line. Phone: P1 drags on the LEFT half, P2 drags left/right on the RIGHT half. Keyboard: P1 WASD, P2 arrows or J/L.\n" +
+            "   The runner wins by scoring " + gm.pointsToWin + " points; the tagger wins by taking all the runner's lives. 2-player games don't change your scores.\n\n" +
             "CONTROLS\nPhone: touch anywhere and drag to move (a joystick appears under your finger). Tap II to pause.\n" +
             "Keyboard: WASD / Arrow keys to move, P or Esc to pause, Space to start.\n\n" +
             "TIP: Wait for a tagger to move away, then dash through the gap!", label);
@@ -456,12 +460,31 @@ public class GameUI : MonoBehaviour
             ShadowLabel(new Rect(x, safe.y + pad + lineH, unit * 30, lineH), hudLives, hud);
             ShadowLabel(new Rect(x, safe.y + pad + lineH * 2, unit * 30, lineH), hudGoal, hud);
             ShadowLabel(new Rect(x, safe.y + pad + lineH * 3, unit * 30, lineH), hudTime, hud);
+            if (gm.TwoPlayer) DrawTwoPlayerHud(safe, lineH);
 
             if (showPause)
             {
                 float px = S.leftHandedPause ? safe.x + pad : safe.xMax - pad - bh;
                 if (GUI.Button(new Rect(px, safe.y + pad, bh, bh), "II", button)) { Sfx.Play(Sfx.Sound.Click); gm.Pause(); }
             }
+        }
+    }
+
+    /// <summary>2-player mode: "P2" above player 2's tagger and a hint for which half of the screen is whose.</summary>
+    private void DrawTwoPlayerHud(Rect safe, float lineH)
+    {
+        var cam = Camera.main;
+        var t = gm.P2Tagger;
+        if (cam != null && t != null)
+        {
+            Vector3 sp = cam.WorldToScreenPoint(t.transform.position + Vector3.up * 0.95f);
+            var r = new Rect(sp.x - unit * 2f, Screen.height - sp.y - lineH * 0.5f, unit * 4f, lineH);
+            ShadowLabel(r, "P2", center);
+        }
+        if (gm.RunSeconds < 6f)
+        {
+            var hint = new Rect(safe.x, safe.yMax - lineH * 1.6f, safe.width, lineH);
+            ShadowLabel(hint, "P1 RUNNER: left half / WASD          P2 TAGGER: right half / arrows", center);
         }
     }
 
@@ -498,6 +521,11 @@ public class GameUI : MonoBehaviour
     {
         BeginPanel(0.7f, 0.6f);
         GUILayout.Label("Ready?", title);
+        if (gm.TwoPlayer)
+            GUILayout.Label("2 PLAYERS\nP1 RUNNER: get into the house DOOR and back " + gm.PointsToWin + " times.\n" +
+                            "P2 TAGGER: you steer the tagger with the WHITE ring (the one on the runner's next line).\n\n" +
+                            "Phone: P1 drags on the LEFT half, P2 drags left/right on the RIGHT half\nKeyboard: P1 WASD  |  P2 arrows or J/L", center);
+        else
         GUILayout.Label("Get past the taggers into the house DOOR, then back DOWN.\nEach trip = 1 point. Don't let a tagger's ring touch you!\n\n" +
                         "Drag your finger to move  |  Keyboard: WASD / Arrows", center);
         Space();
@@ -523,10 +551,19 @@ public class GameUI : MonoBehaviour
         bool won = gm.state == GameManager.State.Won;
         var p = GameServices.Save.ActiveProfile;
         BeginPanel(0.6f, 0.75f);
-        GUILayout.Label(won ? "YOU WIN!" : "GAME OVER", title);
-        GUILayout.Label($"Score: {gm.Score}/{gm.PointsToWin}   Time: {gm.RunSeconds:0.0}s", center);
-        if (gm.LastRunWasNewBest) GUILayout.Label("NEW PERSONAL BEST!", center);
-        if (p != null) GUILayout.Label($"{p.displayName}'s best: {p.bestScore} pts", center);
+        if (gm.TwoPlayer)
+        {
+            GUILayout.Label(won ? "P1 RUNNER WINS!" : "P2 TAGGER WINS!", title);
+            GUILayout.Label($"Runner score: {gm.Score}/{gm.PointsToWin}   Time: {gm.RunSeconds:0.0}s", center);
+            GUILayout.Label("Swap the phone and play again!", center);
+        }
+        else
+        {
+            GUILayout.Label(won ? "YOU WIN!" : "GAME OVER", title);
+            GUILayout.Label($"Score: {gm.Score}/{gm.PointsToWin}   Time: {gm.RunSeconds:0.0}s", center);
+            if (gm.LastRunWasNewBest) GUILayout.Label("NEW PERSONAL BEST!", center);
+            if (p != null) GUILayout.Label($"{p.displayName}'s best: {p.bestScore} pts", center);
+        }
         if (!string.IsNullOrEmpty(GameServices.Save.LastError)) GUILayout.Label("! " + GameServices.Save.LastError, small);
         Space();
         if (Button("Play again (R)")) gm.StartRun();
