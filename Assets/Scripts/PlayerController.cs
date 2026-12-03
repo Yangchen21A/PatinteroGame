@@ -11,6 +11,15 @@ public class PlayerController : MonoBehaviour
     [HideInInspector] public bool useBounds = false;
     [HideInInspector] public Rect bounds;
 
+    // Solid areas (world space) the runner's feet may not enter, e.g. the house walls around the door.
+    // Each rect is already grown by the feet radius, so the feet are treated as a single point.
+    [HideInInspector] public Rect[] solids = new Rect[0];
+
+    [Tooltip("Where the feet are relative to the sprite's centre (world units). Used for walls and the door.")]
+    public float footOffset = -0.55f;
+
+    public Vector2 FeetPosition => (Vector2)transform.position + new Vector2(0f, footOffset);
+
     private Rigidbody2D rb;
     private SpriteRenderer spriteRenderer;
     private Vector2 movement;
@@ -56,8 +65,24 @@ public class PlayerController : MonoBehaviour
             target.y = Mathf.Clamp(target.y, bounds.yMin, bounds.yMax);
         }
 
+        // Walls: move one axis at a time so the runner slides along a wall instead of sticking to it.
+        Vector2 current = rb.position;
+        if (!IsBlocked(current))
+        {
+            if (IsBlocked(new Vector2(target.x, current.y))) target.x = current.x;
+            if (IsBlocked(new Vector2(target.x, target.y))) target.y = current.y;
+        }
+
         rb.MovePosition(target);
         rb.linearVelocity = Vector2.zero;
+    }
+
+    private bool IsBlocked(Vector2 bodyPosition)
+    {
+        Vector2 feet = bodyPosition + new Vector2(0f, footOffset);
+        for (int i = 0; i < solids.Length; i++)
+            if (solids[i].Contains(feet)) return true;
+        return false;
     }
 
     /// <summary>Instantly moves the player (used when tagged or restarting).</summary>

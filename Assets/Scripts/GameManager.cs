@@ -34,6 +34,14 @@ public class GameManager : MonoBehaviour
     public string[] horizontalLineNames = { "HorizontalLine1", "HorizontalLine2", "HorizontalLine3" };
     public string centerLineName = "CenterLine";
     public string groundName = "Ground";
+    public string houseName = "HouseBody";
+    public string doorName = "HouseDoor";
+
+    [Header("House")]
+    [Tooltip("Radius of the runner's feet when walking past the house walls and through the door.")]
+    public float feetRadius = 0.3f;
+    [Tooltip("How far the feet must step into the doorway to score.")]
+    public float doorEnterDepth = 0.35f;
 
     public static GameManager Instance { get; private set; }
     public static bool IsPlaying => Instance != null && Instance.state == State.Playing;
@@ -53,6 +61,9 @@ public class GameManager : MonoBehaviour
     private readonly List<Tagger> taggers = new List<Tagger>();
     private float topLineY;
     private float bottomLineY;
+    private float topGoalY;    // runner (sprite centre) must get above this to score going UP
+    private float bottomGoalY; // ... and below this to score going DOWN
+    private bool hasDoor;
     private float invulnerableUntil;
     private string flashMessage;
     private float flashUntil;
@@ -145,6 +156,41 @@ public class GameManager : MonoBehaviour
                                             ground.max.x - inset, ground.max.y - inset);
             player.useBounds = true;
         }
+
+        // Goals: by default just past the outer lines.
+        topGoalY = topLineY + goalMargin;
+        bottomGoalY = bottomLineY - goalMargin;
+
+        // The house at the top is the goal: its walls are solid, so the only way "up" is through the door.
+        hasDoor = SetupHouse();
+    }
+
+    /// <summary>
+    /// Makes the house walls solid around the door and moves the UP goal into the doorway,
+    /// so a point going up is only scored by walking into the door.
+    /// </summary>
+    private bool SetupHouse()
+    {
+        if (!TryGetBounds(houseName, out Bounds house) || !TryGetBounds(doorName, out Bounds door))
+        {
+            Debug.LogWarning($"GameManager: '{houseName}' or '{doorName}' not found; scoring uses the top line instead.");
+            return false;
+        }
+
+        float r = feetRadius;
+        float far = 100f; // walls reach past the court edges so the runner can't walk around the house
+        float front = house.min.y - r;
+        player.solids = new[]
+        {
+            Rect.MinMaxRect(-far, front, door.min.x + r, far),            // wall left of the door (and the yard beside it)
+            Rect.MinMaxRect(door.max.x - r, front, far, far),             // wall right of the door
+            Rect.MinMaxRect(-far, door.min.y + 0.9f, far, far),            // inside the house, behind the doorway
+        };
+
+        // Score when the feet are doorEnterDepth inside the doorway.
+        topGoalY = door.min.y + doorEnterDepth - player.footOffset;
+        if (topGoalY <= topLineY) Debug.LogWarning("GameManager: the top guard line is inside the house door.");
+        return true;
     }
 
     private void SpawnTagger(Tagger.LineAxis axis, Vector3 position, float min, float max)
@@ -213,7 +259,8 @@ public class GameManager : MonoBehaviour
             default: speedMultiplier = 1f; break;
         }
 
-        Run = new PatinteroRun(lives, pointsToWin, bottomLineY, topLineY, goalMargin);
+        // Goals already include the margin (and the door for the UP goal), so margin 0 here.
+        Run = new PatinteroRun(lives, pointsToWin, bottomGoalY, topGoalY, 0f);
         RunSeconds = 0f;
         LastRunWasNewBest = false;
         invulnerableUntil = 0f;
@@ -305,7 +352,8 @@ public class GameManager : MonoBehaviour
         {
             foreach (var t in taggers) t.speed = (taggerBaseSpeed + taggerSpeedPerPoint * Run.Score) * speedMultiplier;
             Sfx.Play(Sfx.Sound.Point);
-            Flash(Run.HeadingUp ? "Point! Now run back UP!" : "Point! Now run back DOWN!");
+            if (Run.HeadingUp) Flash(hasDoor ? "Point! Now run back UP to the door!" : "Point! Now run back UP!");
+            else Flash(hasDoor ? "You entered the house! Point! Now run back DOWN!" : "Point! Now run back DOWN!");
         }
         else if (outcome == PatinteroRun.Outcome.Won)
         {

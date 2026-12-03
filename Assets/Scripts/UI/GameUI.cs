@@ -267,8 +267,8 @@ public class GameUI : MonoBehaviour
         GUILayout.Label("How to play", title);
         GUILayout.Label(
             "Patintero is a traditional Filipino game. You are the RUNNER.\n\n" +
-            "1. Start at the bottom of the court. Get past every line to the TOP.\n" +
-            "2. Then run back DOWN to the bottom. Each crossing = 1 point.\n" +
+            "1. Start at the bottom of the court. Get past every line and run INTO THE HOUSE DOOR at the top.\n" +
+            "2. Then run back DOWN to the start. Each trip (door or start) = 1 point. The house walls are solid: only the door lets you in.\n" +
             "3. Taggers (red, or yellow in colour-blind mode) guard the lines. They can only move ALONG their line.\n" +
             "4. If a tagger touches you (inside its ring) you lose a life and go back to the start.\n" +
             "5. Score " + gm.pointsToWin + " points to win. Taggers get faster after every point.\n\n" +
@@ -471,7 +471,7 @@ public class GameUI : MonoBehaviour
     {
         hudScore = $"Score: {gm.Score}/{gm.PointsToWin}";
         hudLives = $"Lives: {gm.Lives}";
-        hudGoal = gm.HeadingUp ? "Goal: run to the TOP  ^" : "Goal: run back to the BOTTOM  v";
+        hudGoal = gm.HeadingUp ? "Goal: run into the house DOOR  ^" : "Goal: run back to the BOTTOM  v";
         hudTime = $"Time: {Mathf.FloorToInt(gm.RunSeconds)}s";
     }
 
@@ -489,7 +489,7 @@ public class GameUI : MonoBehaviour
     {
         BeginPanel(0.7f, 0.6f);
         GUILayout.Label("Ready?", title);
-        GUILayout.Label("Get past the taggers to the TOP, then back DOWN.\nEach crossing = 1 point. Don't let a tagger's ring touch you!\n\n" +
+        GUILayout.Label("Get past the taggers into the house DOOR, then back DOWN.\nEach trip = 1 point. Don't let a tagger's ring touch you!\n\n" +
                         "Drag your finger to move  |  Keyboard: WASD / Arrows", center);
         Space();
         if (Button("START  (tap or Space)")) gm.BeginPlaying();
