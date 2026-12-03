@@ -1,0 +1,389 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Patintero rules (see PatinteroRun for the pure rule logic):
+///  - Run from the bottom of the court past every line to the top, then back down again.
+///  - Each successful crossing scores 1 point. Reach the target score to win.
+///  - Taggers guard each line and can only move along it. If one touches you, you lose a life
+///    and go back to the start. Lose all lives and it's game over.
+///  - Taggers get faster with every point.
+///
+/// Created automatically when the scene loads if it isn't already in the scene.
+/// Also creates the UI, the touch joystick and the performance monitor.
+/// </summary>
+public class GameManager : MonoBehaviour
+{
+    public enum State { Menu, Ready, Playing, Paused, Won, Lost }
+
+    [Header("Rules")]
+    public int startingLives = 3;
+    public int pointsToWin = 6;
+    public float tagDistance = 0.9f;
+    public float invulnerableTime = 1.5f;
+    [Tooltip("How far past the outer line the runner must go to score.")]
+    public float goalMargin = 0.6f;
+
+    [Header("Taggers")]
+    public float taggerBaseSpeed = 2.4f;
+    public float taggerSpeedPerPoint = 0.25f;
+    public Color taggerColor = new Color(1f, 0.35f, 0.35f);
+    public Color colorblindTaggerColor = new Color(1f, 0.85f, 0f);
+
+    [Header("Scene object names")]
+    public string[] horizontalLineNames = { "HorizontalLine1", "HorizontalLine2", "HorizontalLine3" };
+    public string centerLineName = "CenterLine";
+    public string groundName = "Ground";
+
+    public static GameManager Instance { get; private set; }
+    public static bool IsPlaying => Instance != null && Instance.state == State.Playing;
+
+    public State state { get; private set; } = State.Menu;
+    public PatinteroRun Run { get; private set; }
+    public int Score => Run?.Score ?? 0;
+    public int Lives => Run?.Lives ?? 0;
+    public int PointsToWin => Run?.PointsToWin ?? pointsToWin;
+    public bool HeadingUp => Run?.HeadingUp ?? true;
+    public float RunSeconds { get; private set; }
+    public bool LastRunWasNewBest { get; private set; }
+    public string FlashMessage => Time.time < flashUntil ? flashMessage : null;
+
+    private PlayerController player;
+    private Vector2 playerStart;
+    private readonly List<Tagger> taggers = new List<Tagger>();
+    private float topLineY;
+    private float bottomLineY;
+    private float invulnerableUntil;
+    private string flashMessage;
+    private float flashUntil;
+    private float speedMultiplier = 1f;
+
+    // Camera fitting: phones range from 4:3 tablets to 21:9 phones; the whole court must be visible.
+    private Bounds courtBounds;
+    private bool hasCourtBounds;
+    private float designOrthoSize;
+    private int lastScreenW, lastScreenH;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AutoCreate()
+    {
+        if (FindAnyObjectByType<GameManager>() == null)
+            new GameObject("GameManager").AddComponent<GameManager>();
+    }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        Instance = this;
+        Input.backButtonLeavesApp = false; // Android back button pauses / goes back instead
+
+        if (GetComponent<GameUI>() == null) gameObject.AddComponent<GameUI>();
+        if (GetComponent<TouchJoystick>() == null) gameObject.AddComponent<TouchJoystick>();
+        if (GetComponent<PerformanceMonitor>() == null) gameObject.AddComponent<PerformanceMonitor>();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+        Time.timeScale = 1f;
+    }
+
+    private void Start()
+    {
+        player = FindAnyObjectByType<PlayerController>();
+        if (player == null)
+        {
+            Debug.LogError("GameManager: no PlayerController found in the scene.");
+            enabled = false;
+            return;
+        }
+
+        _ = GameServices.Save; // load profile + settings early
+        playerStart = player.transform.position;
+        SetupCourt();
+        ApplyVisualSettings();
+        QuitToMenu();
+    }
+
+    private void SetupCourt()
+    {
+        // Lines that the taggers guard.
+        var lines = new List<Bounds>();
+        foreach (var lineName in horizontalLineNames)
+        {
+            if (TryGetBounds(lineName, out Bounds b)) lines.Add(b);
+            else Debug.LogWarning($"GameManager: line '{lineName}' not found.");
+        }
+
+        if (lines.Count == 0)
+        {
+            // Fallback court if the scene objects were renamed.
+            lines.Add(new Bounds(new Vector3(0, -2), new Vector3(12, 0.1f)));
+            lines.Add(new Bounds(new Vector3(0, 0), new Vector3(12, 0.1f)));
+            lines.Add(new Bounds(new Vector3(0, 2), new Vector3(12, 0.1f)));
+        }
+
+        topLineY = float.MinValue;
+        bottomLineY = float.MaxValue;
+        foreach (var line in lines)
+        {
+            topLineY = Mathf.Max(topLineY, line.center.y);
+            bottomLineY = Mathf.Min(bottomLineY, line.center.y);
+            SpawnTagger(Tagger.LineAxis.Horizontal, line.center, line.min.x, line.max.x);
+        }
+
+        if (TryGetBounds(centerLineName, out Bounds center))
+            SpawnTagger(Tagger.LineAxis.Vertical, center.center, bottomLineY, topLineY);
+
+        // Keep the runner inside the playing field.
+        if (TryGetBounds(groundName, out Bounds ground))
+        {
+            courtBounds = ground;
+            hasCourtBounds = true;
+            const float inset = 0.5f;
+            player.bounds = Rect.MinMaxRect(ground.min.x + inset, ground.min.y + inset,
+                                            ground.max.x - inset, ground.max.y - inset);
+            player.useBounds = true;
+        }
+    }
+
+    private void SpawnTagger(Tagger.LineAxis axis, Vector3 position, float min, float max)
+    {
+        var go = new GameObject($"Tagger ({axis}) {taggers.Count + 1}");
+        go.transform.position = new Vector3(position.x, position.y, player.transform.position.z + 0.1f);
+        go.transform.localScale = player.transform.lossyScale;
+
+        var sr = go.AddComponent<SpriteRenderer>();
+        if (player.SpriteRenderer != null)
+        {
+            sr.sprite = player.SpriteRenderer.sprite;
+            sr.sharedMaterial = player.SpriteRenderer.sharedMaterial;
+            sr.sortingLayerID = player.SpriteRenderer.sortingLayerID;
+            sr.sortingOrder = player.SpriteRenderer.sortingOrder - 1;
+        }
+        sr.color = taggerColor;
+
+        var tagger = go.AddComponent<Tagger>();
+        tagger.axis = axis;
+        tagger.min = min;
+        tagger.max = max;
+        tagger.target = player.transform;
+        taggers.Add(tagger);
+    }
+
+    private static bool TryGetBounds(string objectName, out Bounds bounds)
+    {
+        var go = GameObject.Find(objectName);
+        if (go != null && go.TryGetComponent(out Renderer r))
+        {
+            bounds = r.bounds;
+            return true;
+        }
+        bounds = default;
+        return false;
+    }
+
+    /// <summary>Re-applies tagger colour / danger rings after settings change.</summary>
+    public void ApplyVisualSettings()
+    {
+        var s = GameServices.Settings;
+        Color c = s.colorblindTaggers ? colorblindTaggerColor : taggerColor;
+        foreach (var t in taggers) t.ApplyVisuals(c, s.dangerRings, tagDistance);
+    }
+
+    // ---------------- Flow (called by GameUI) ----------------
+
+    public void QuitToMenu()
+    {
+        Run = null;
+        player.Teleport(playerStart);
+        foreach (var t in taggers) t.ResetToHome();
+        SetState(State.Menu);
+    }
+
+    /// <summary>Starts a new run (shows the "ready" screen first).</summary>
+    public void StartRun()
+    {
+        var difficulty = (Difficulty)GameServices.Settings.difficulty;
+        int lives = startingLives;
+        switch (difficulty)
+        {
+            case Difficulty.Easy: speedMultiplier = 0.75f; lives = startingLives + 2; break;
+            case Difficulty.Hard: speedMultiplier = 1.2f; break;
+            default: speedMultiplier = 1f; break;
+        }
+
+        Run = new PatinteroRun(lives, pointsToWin, bottomLineY, topLineY, goalMargin);
+        RunSeconds = 0f;
+        LastRunWasNewBest = false;
+        invulnerableUntil = 0f;
+        flashMessage = null;
+        player.Teleport(playerStart);
+        foreach (var t in taggers)
+        {
+            t.speed = taggerBaseSpeed * speedMultiplier;
+            t.ResetToHome();
+        }
+        ApplyVisualSettings();
+        SetState(State.Ready);
+    }
+
+    public void BeginPlaying()
+    {
+        if (state == State.Ready) SetState(State.Playing);
+    }
+
+    public void Pause()
+    {
+        if (state == State.Playing) SetState(State.Paused);
+    }
+
+    public void Resume()
+    {
+        if (state == State.Paused) SetState(State.Playing);
+    }
+
+    // ---------------- Loop ----------------
+
+    private void Update()
+    {
+        bool back = Input.GetKeyDown(KeyCode.Escape); // Esc on desktop, Back button on Android
+
+        switch (state)
+        {
+            case State.Ready:
+                if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) BeginPlaying();
+                else if (back) QuitToMenu();
+                break;
+
+            case State.Playing:
+                if (back || Input.GetKeyDown(KeyCode.P)) { Pause(); break; }
+                RunSeconds += Time.deltaTime;
+                UpdatePlaying();
+                break;
+
+            case State.Paused:
+                if (back || Input.GetKeyDown(KeyCode.P)) Resume();
+                break;
+
+            case State.Won:
+            case State.Lost:
+                if (Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.Space)) StartRun();
+                else if (back) QuitToMenu();
+                break;
+        }
+
+        UpdateBlink();
+
+        if (Screen.width != lastScreenW || Screen.height != lastScreenH) FitCamera();
+    }
+
+    /// <summary>
+    /// Zooms the orthographic camera out (never in) so the whole court fits the current aspect ratio,
+    /// leaving room at the top for the HUD. The scene's own camera size is the minimum.
+    /// </summary>
+    private void FitCamera()
+    {
+        lastScreenW = Screen.width;
+        lastScreenH = Screen.height;
+        var cam = Camera.main;
+        if (cam == null || !cam.orthographic || !hasCourtBounds || Screen.height == 0) return;
+
+        if (designOrthoSize <= 0f) designOrthoSize = cam.orthographicSize;
+        const float margin = 0.6f;
+        float aspect = (float)Screen.width / Screen.height;
+        float needed = Mathf.Max(courtBounds.extents.y, courtBounds.extents.x / aspect) + margin;
+        cam.orthographicSize = Mathf.Max(designOrthoSize, needed);
+    }
+
+    private void UpdatePlaying()
+    {
+        Vector2 p = player.transform.position;
+
+        var outcome = Run.UpdateRunner(p.y);
+        if (outcome == PatinteroRun.Outcome.Point)
+        {
+            foreach (var t in taggers) t.speed = (taggerBaseSpeed + taggerSpeedPerPoint * Run.Score) * speedMultiplier;
+            Sfx.Play(Sfx.Sound.Point);
+            Flash(Run.HeadingUp ? "Point! Now run back UP!" : "Point! Now run back DOWN!");
+        }
+        else if (outcome == PatinteroRun.Outcome.Won)
+        {
+            EndRun(true);
+            return;
+        }
+
+        if (Time.time < invulnerableUntil) return;
+
+        foreach (var t in taggers)
+        {
+            if (Vector2.Distance(p, t.transform.position) < tagDistance)
+            {
+                GetTagged();
+                break;
+            }
+        }
+    }
+
+    private void GetTagged()
+    {
+        Haptics.Buzz();
+        if (Run.Tag() == PatinteroRun.Outcome.Lost)
+        {
+            EndRun(false);
+            return;
+        }
+
+        // Back to the start; you have to run the whole way up again.
+        Sfx.Play(Sfx.Sound.Tagged);
+        player.Teleport(playerStart);
+        foreach (var t in taggers) t.ResetToHome();
+        invulnerableUntil = Time.time + invulnerableTime;
+        Flash("TAGGED! Back to the start.");
+    }
+
+    private void EndRun(bool won)
+    {
+        Sfx.Play(won ? Sfx.Sound.Win : Sfx.Sound.Lose);
+        LastRunWasNewBest = GameServices.Save.RecordRun(Run.Score, won, RunSeconds);
+        SetState(won ? State.Won : State.Lost);
+    }
+
+    private void SetState(State newState)
+    {
+        state = newState;
+        player.canMove = newState == State.Playing;
+        Time.timeScale = newState == State.Paused ? 0f : 1f;
+        if (newState == State.Playing) invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + 0.5f);
+    }
+
+    // Week 15: interruption handling. Going to the home screen, a phone call or a notification
+    // pauses the run and saves, so nothing is lost if Android kills the app in the background.
+    private void OnApplicationPause(bool paused)
+    {
+        if (!paused) return;
+        Pause();
+        GameServices.Save.Save();
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused) Pause();
+    }
+
+    private void OnApplicationQuit() => GameServices.Save.Save();
+
+    private void Flash(string message)
+    {
+        flashMessage = message;
+        flashUntil = Time.time + 1.5f;
+    }
+
+    private void UpdateBlink()
+    {
+        var sr = player.SpriteRenderer;
+        if (sr == null) return;
+        bool blinking = state == State.Playing && Time.time < invulnerableUntil;
+        sr.enabled = !blinking || Mathf.Repeat(Time.time * 10f, 1f) > 0.5f;
+    }
+}
