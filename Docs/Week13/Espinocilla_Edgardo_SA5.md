@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Student | ESPINOCILLA, _FirstName_ – _StudentNumber_ |
+| Student | ESPINOCILLA, Edgardo – _StudentNumber_ |
 | Game title | Patintero Pixel Adventure |
 | Theme | Philippine Games and Sports |
 | Platform / engine | Android (primary), Windows (editor/desktop) – Unity 6000.6.3f1, URP 2D |

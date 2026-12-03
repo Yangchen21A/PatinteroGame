@@ -1,6 +1,6 @@
 # Weekly Self-Assessment and Reflection: TEMPLATE
 
-> File name: `Espinocilla_FirstName_Week##_Reflection.pdf` · 1–2 pages · **written by you, in first person, from your real experience.**
+> File name: `EspinocillaEdgardoWeek##_Reflection.pdf` · 1–2 pages · **written by you, in first person, from your real experience.**
 > Do not let AI write this (the module only allows disclosed grammar help). Delete these instructions before exporting.
 
 **Game title:** Patintero Pixel Adventure · **Theme:** Philippine Games and Sports · **Week:** __

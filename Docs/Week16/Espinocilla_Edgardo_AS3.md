@@ -4,7 +4,7 @@
 _Half a page: what was tested (from the AS3 milestone), what was optimised, the measured result, and the remaining risks._
 
 ## 2. Testing (carried over from the Week 15 milestone)
-- Traceability matrix, executed tests, defect log: see `Docs/Week15/Espinocilla_FirstName_AS3_Milestone.md` (attach final version).
+- Traceability matrix, executed tests, defect log: see `Docs/Week15/EspinocillaEdgardoAS3_Milestone.md` (attach final version).
 - Final counts: _passed / failed / blocked / deferred_.
 
 ## 3. Optimisation change log (one change per commit)

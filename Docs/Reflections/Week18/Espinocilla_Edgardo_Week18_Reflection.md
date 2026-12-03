@@ -14,7 +14,7 @@ I finalised the project for submission and defense: the final APK, the automated
 - Final APK: `Builds/Espinocilla_Patintero_v1.0.0.apk`
 - EditMode tests: 34 of 34 passed
 - `README.md`: features and known limitations
-- `Docs/Week18/Espinocilla_FirstName_PA2.md`: defense checklist
+- `Docs/Week18/EspinocillaEdgardoPA2.md`: defense checklist
 
 ## 3. Challenge encountered
 A large part of the code was generated with an AI assistant, so I have to make sure I can explain it during the defense, especially the save security, the tagger behaviour and the online mode.
