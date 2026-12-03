@@ -49,3 +49,6 @@ perf_*.csv
 # Unity crash-recovery scene copies (not project content)
 /Assets/_Recovery/
 /Assets/_Recovery.meta
+
+# Editor-local settings
+.vscode/
