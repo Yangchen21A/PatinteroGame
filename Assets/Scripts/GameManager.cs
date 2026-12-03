@@ -73,7 +73,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Doorway")]
     [Tooltip("Seconds the doorway stays clear after the runner steps out of the door.")]
-    public float doorGraceTime = 0.5f;
+    public float doorGraceTime = 0.7f;
     private float invulnerableUntil;
     private string flashMessage;
     private float flashUntil;
@@ -250,7 +250,7 @@ public class GameManager : MonoBehaviour
         // door width + tag reach + a step on each side, from the house front down past the top line.
         houseFrontY = house.min.y;
         float halfWidth = door.extents.x + tagDistance + 0.5f;
-        doorClearZone = Rect.MinMaxRect(door.center.x - halfWidth, house.min.y - 1.6f,
+        doorClearZone = Rect.MinMaxRect(door.center.x - halfWidth, Mathf.Min(house.min.y - 1.6f, topLineY - 1.2f),
                                         door.center.x + halfWidth, house.min.y + 0.1f);
 
         // Score when the feet are doorEnterDepth inside the doorway.
