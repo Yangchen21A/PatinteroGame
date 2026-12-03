@@ -67,6 +67,13 @@ public class GameManager : MonoBehaviour
     private float topGoalY;    // runner (sprite centre) must get above this to score going UP
     private float bottomGoalY; // ... and below this to score going DOWN
     private bool hasDoor;
+    private float houseFrontY;      // bottom edge of the house wall
+    private Rect doorClearZone;     // taggers keep out of this while the runner uses the door
+    private float doorClearUntil;
+
+    [Header("Doorway")]
+    [Tooltip("Seconds the doorway stays clear after the runner steps out of the door.")]
+    public float doorGraceTime = 0.5f;
     private float invulnerableUntil;
     private string flashMessage;
     private float flashUntil;
@@ -239,6 +246,13 @@ public class GameManager : MonoBehaviour
             Rect.MinMaxRect(-far, door.min.y + 0.9f, far, far),            // inside the house, behind the doorway
         };
 
+        // Area in front of the door that taggers must leave while the runner is in the doorway:
+        // door width + tag reach + a step on each side, from the house front down past the top line.
+        houseFrontY = house.min.y;
+        float halfWidth = door.extents.x + tagDistance + 0.5f;
+        doorClearZone = Rect.MinMaxRect(door.center.x - halfWidth, house.min.y - 1.6f,
+                                        door.center.x + halfWidth, house.min.y + 0.1f);
+
         // Score when the feet are doorEnterDepth inside the doorway.
         topGoalY = door.min.y + doorEnterDepth - player.footOffset;
         if (topGoalY <= topLineY) Debug.LogWarning("GameManager: the top guard line is inside the house door.");
@@ -322,6 +336,7 @@ public class GameManager : MonoBehaviour
         RunSeconds = 0f;
         LastRunWasNewBest = false;
         invulnerableUntil = 0f;
+        doorClearUntil = 0f;
         flashMessage = null;
         player.Teleport(playerStart);
         foreach (var t in taggers)
@@ -420,6 +435,8 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        UpdateDoorway();
+
         if (Time.time < invulnerableUntil) return;
 
         foreach (var t in taggers)
@@ -432,8 +449,26 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Doorway rule: while the runner's feet are in the door (and briefly after stepping out) the taggers
+    /// must stay out of the area in front of it, so the runner can always come back out of the house.
+    /// </summary>
+    private void UpdateDoorway()
+    {
+        if (!hasDoor) return;
+        bool inDoorway = player.FeetPosition.y >= houseFrontY - 0.05f; // only reachable through the door gap
+        if (inDoorway) doorClearUntil = Time.time + doorGraceTime;
+        bool clear = Time.time < doorClearUntil;
+        foreach (var t in taggers)
+        {
+            t.keepClear = clear;
+            t.clearZone = doorClearZone;
+        }
+    }
+
     private void GetTagged()
     {
+        doorClearUntil = 0f;
         Haptics.Buzz();
         if (Run.Tag() == PatinteroRun.Outcome.Lost)
         {

@@ -269,6 +269,7 @@ public class GameUI : MonoBehaviour
             "Patintero is a traditional Filipino game. You are the RUNNER.\n\n" +
             "1. Start at the bottom of the court. Get past every line and run INTO THE HOUSE DOOR at the top.\n" +
             "2. Then run back DOWN to the start. Each trip (door or start) = 1 point. The house walls are solid: only the door lets you in.\n" +
+            "   While you stand in the door the taggers must step back, so you can always come out - but be quick!\n" +
             "3. Taggers (red, or yellow in colour-blind mode) guard the lines. They can only move ALONG their line.\n" +
             "   The grass between two lines is safe: stop there, let the tagger move away, then dash across.\n" +
             "   Your GREEN teammate (bot) waits by the next line on the other side to lure the tagger away. (Settings: Bot teammate)\n" +

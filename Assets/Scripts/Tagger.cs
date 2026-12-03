@@ -45,10 +45,42 @@ public class Tagger : MonoBehaviour
 
         Vector3 p = transform.position;
         float current = Coordinate(p);
-        float next = Mathf.MoveTowards(current, Mathf.Clamp(trackedTarget, min, max), speed * Time.deltaTime);
+        float desired = Mathf.Clamp(trackedTarget, min, max);
+        if (keepClear) desired = AvoidClearZone(desired, current, p);
+        float next = Mathf.MoveTowards(current, desired, speed * Time.deltaTime);
 
         if (axis == LineAxis.Horizontal) p.x = next; else p.y = next;
         transform.position = p;
+    }
+
+    // ---------------- Doorway rule ----------------
+    // The house door is the only way in and out. Without this rule a tagger could park in front of it
+    // and the runner could never leave the house. While keepClear is on (runner standing in the door,
+    // plus a short grace time after stepping out) the tagger stays out of clearZone.
+
+    [HideInInspector] public bool keepClear;
+    [HideInInspector] public Rect clearZone;
+
+    private float AvoidClearZone(float desired, float current, Vector3 position)
+    {
+        float lo, hi;
+        if (axis == LineAxis.Horizontal)
+        {
+            if (position.y < clearZone.yMin || position.y > clearZone.yMax) return desired; // line not in front of the door
+            lo = clearZone.xMin; hi = clearZone.xMax;
+        }
+        else
+        {
+            if (position.x < clearZone.xMin || position.x > clearZone.xMax) return desired;
+            lo = clearZone.yMin; hi = clearZone.yMax;
+        }
+        if (desired <= lo || desired >= hi) return desired; // already wants to be outside
+
+        bool loOk = lo >= min, hiOk = hi <= max;
+        if (loOk && (current <= lo || !hiOk)) return lo;    // stay on (or go to) the low side
+        if (hiOk && (current >= hi || !loOk)) return hi;    // stay on (or go to) the high side
+        if (loOk && hiOk) return desired - lo < hi - desired ? lo : hi; // inside: leave by the nearer edge
+        return desired;
     }
 
     /// <summary>The runner (player or bot) closest to this tagger's line, with hysteresis.</summary>
