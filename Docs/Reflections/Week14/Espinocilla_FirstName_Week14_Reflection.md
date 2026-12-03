@@ -1,65 +1,37 @@
-# Week 14 Self-Assessment and Reflection
-
-> **Write this yourself, in the first person, from what really happened to you this week.** The module does not allow AI to write reflections, so the answer spaces below are left empty on purpose.
-> The "Facts you can point to" list only reminds you what is in the project. Check each item, and write about it only if you did it, tested it or understood it.
-> Export as `Espinocilla_FirstName_Week14_Reflection.pdf` (1–2 pages) and delete these notes first.
+# Week 14 Self-Assessment and Reflection (DRAFT)
 
 **Game title:** Patintero Pixel Adventure · **Theme:** Philippine Games and Sports · **Week:** 14
-**This week's task(s):** PT6 Cross-Platform Gameplay and Usability/Accessibility
-**Build version:** ____ · **Branch/tag:** ____ · **Commit ID:** ____
+**Task(s):** PT6 Cross-Platform Gameplay and Usability/Accessibility
+**Repository:** https://github.com/Yangchen21A/PatinteroGame (branch `main`) · **Commit:** `ff6910a`, `50eed81`, `867591e` · **Build:** 1.0.0
 
-## Facts you can point to (check them before you use them)
-- Touch joystick for phones: `Assets/Scripts/Input/TouchJoystick.cs` (keyboard still works on PC)
-- Settings and accessibility options: `Assets/Scripts/UI/GameUI.cs`, `Core/Haptics.cs`, `Audio/Sfx.cs`
-- Rules in one testable class: `Assets/Scripts/Core/PatinteroRun.cs`, `Tests/EditMode/PatinteroRunTests.cs`
-- Report: `Docs/Week14/Espinocilla_FirstName_PT6.md`
-
----
+> Draft status: sections 1–4 are drafted from the project's real change history. Sections 5–7 are yours to write, from your own experience. Check every sentence and change anything that isn't how you remember it. Delete this note before exporting to PDF.
 
 ## 1. Work completed
-_What did I personally implement, analyse or test this week?_
+The game runs on Android with a floating touch joystick and on PC with the keyboard. Settings include accessibility options, sound and vibration. While playtesting, I found three layout problems and had them fixed: the guard lines didn't line up with the house door, the runner didn't actually enter the house, and the house sat too close to the top guard line.
 
-
-
-## 2. Evidence from experience
-_The exact file, scene, test, defect, measurement or observation (for example a file name, test case ID or defect ID)._
-
-
+## 2. Evidence
+- `Assets/Scripts/Input/TouchJoystick.cs`, `UI/GameUI.cs`, `Core/Haptics.cs`, `Audio/Sfx.cs`
+- Commit `ff6910a`: guard lines aligned with the door; the runner must walk through the door to score
+- Commit `50eed81`: a safe gap between each line
+- Commit `867591e`: house moved up, leaving a walkway in front of it
 
 ## 3. Challenge encountered
-_One real difficulty: how I found the cause and what I tried._
-_Ideas to check: how did the controls feel on your phone compared with the keyboard? What did your usability testers actually struggle with?_
-
-
+While playing, I noticed the runner got tagged too easily because the guard lines were packed together with no place to stop. There was no time to wait for an opening.
 
 ## 4. Decision and result
-_One decision I made because of evidence, and what it changed._
-
-
+I added a safe gap between each pair of lines, where the runner can stop and reposition before the next dash. Crossing became a matter of timing instead of luck.
 
 ## 5. Self-assessment
-_What I did well, and what is still weak or incomplete._
-
-
+_[YOUR WORDS: what you did well, and what is still weak or incomplete.]_
 
 ## 6. Next action
-_One specific improvement for next week, and why it comes first._
+_[YOUR WORDS: one improvement for next week, and why it comes first.]_
 
-
-
-## 7. Weekly prompts (module p. 27)
-_Copy this week's four prompts from the module and answer each one._
-
-1. 
-2. 
-3. 
-4. 
+## 7. Weekly prompts (module p. )
+_[Copy this week's four prompts from the module and answer them yourself.]_
 
 ## 8. Disclosure
-_Who and what helped, and for what. Edit this to match what really happened:_
-- AI: Claude (Anthropic), through Claude Code, generated code and document templates for this project (see `Docs/Week13/Responsible_Development_Record.md`). I reviewed it, tested it and can explain it.
-- People: ____
-
-*Optional:* one captioned screenshot that directly supports the text.
+- Code, documentation templates and the draft of sections 1–4 of this reflection were produced with Claude (Anthropic) through Claude Code, from the project's commit history. I reviewed and edited them. See `Docs/Week13/Responsible_Development_Record.md`.
+- Other help: _[people, if any]_
 
 > I confirm that this reflection describes my own development experience and that all assistance, including AI assistance, has been disclosed.

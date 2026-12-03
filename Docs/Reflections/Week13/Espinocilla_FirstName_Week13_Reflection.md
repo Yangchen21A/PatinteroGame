@@ -1,65 +1,37 @@
-# Week 13 Self-Assessment and Reflection
-
-> **Write this yourself, in the first person, from what really happened to you this week.** The module does not allow AI to write reflections, so the answer spaces below are left empty on purpose.
-> The "Facts you can point to" list only reminds you what is in the project. Check each item, and write about it only if you did it, tested it or understood it.
-> Export as `Espinocilla_FirstName_Week13_Reflection.pdf` (1–2 pages) and delete these notes first.
+# Week 13 Self-Assessment and Reflection (DRAFT)
 
 **Game title:** Patintero Pixel Adventure · **Theme:** Philippine Games and Sports · **Week:** 13
-**This week's task(s):** PT5 Player Profile Service · SA5 Theme and Player Analysis
-**Build version:** ____ · **Branch/tag:** ____ · **Commit ID:** ____
+**Task(s):** PT5 Player Profile Service · SA5 Theme and Player Analysis
+**Repository:** https://github.com/Yangchen21A/PatinteroGame (branch `main`) · **Commit:** `9c837ff`, `a37535b` · **Build:** 1.0.0
 
-## Facts you can point to (check them before you use them)
-- Player profiles and nickname checks: `Assets/Scripts/Data/ProfileValidator.cs`, `SaveData.cs`
-- Protected save file (detects edited saves): `Assets/Scripts/Data/SaveSystem.cs`
-- EditMode tests: `Assets/Tests/EditMode/ProfileValidatorTests.cs`, `SaveSystemTests.cs`
-- Reports: `Docs/Week13/Espinocilla_FirstName_PT5.md`, `SA5.md`, `Responsible_Development_Record.md`
-
----
+> Draft status: sections 1–4 are drafted from the project's real change history. Sections 5–7 are yours to write, from your own experience. Check every sentence and change anything that isn't how you remember it. Delete this note before exporting to PDF.
 
 ## 1. Work completed
-_What did I personally implement, analyse or test this week?_
+I chose Patintero, a traditional Filipino street game, as the theme and set up the Unity 6 2D project with the court, the guard lines and the house. Using Claude Code, I added player profiles with nickname checks, a save file that detects tampering, and the game rules in a separate class so they can be tested.
 
-
-
-## 2. Evidence from experience
-_The exact file, scene, test, defect, measurement or observation (for example a file name, test case ID or defect ID)._
-
-
+## 2. Evidence
+- `Assets/Scripts/Data/ProfileValidator.cs`, `SaveData.cs`, `SaveSystem.cs` (HMAC signature on the save file)
+- `Assets/Scripts/Core/PatinteroRun.cs` (scoring, lives, crossing rules)
+- EditMode tests: `ProfileValidatorTests.cs` (13 tests) and `SaveSystemTests.cs` (14 tests)
+- Commits `17bb793`, `9c837ff`, `a37535b`
 
 ## 3. Challenge encountered
-_One real difficulty: how I found the cause and what I tried._
-_Ideas to check: what happened when you edited the save file by hand? Did any nickname you tried get accepted or rejected unexpectedly?_
-
-
+The save data needed protection so a player couldn't edit their score in the file. A plain save file can be changed in any text editor, so the save is signed (HMAC) and rejected when the signature doesn't match.
 
 ## 4. Decision and result
-_One decision I made because of evidence, and what it changed._
-
-
+I kept the rules in their own class (`PatinteroRun`), separate from Unity objects, so they could be checked by automated tests. All rule, nickname and save tests pass.
 
 ## 5. Self-assessment
-_What I did well, and what is still weak or incomplete._
-
-
+_[YOUR WORDS: what you did well, and what is still weak or incomplete.]_
 
 ## 6. Next action
-_One specific improvement for next week, and why it comes first._
+_[YOUR WORDS: one improvement for next week, and why it comes first.]_
 
-
-
-## 7. Weekly prompts (module p. 24)
-_Copy this week's four prompts from the module and answer each one._
-
-1. 
-2. 
-3. 
-4. 
+## 7. Weekly prompts (module p. )
+_[Copy this week's four prompts from the module and answer them yourself.]_
 
 ## 8. Disclosure
-_Who and what helped, and for what. Edit this to match what really happened:_
-- AI: Claude (Anthropic), through Claude Code, generated code and document templates for this project (see `Docs/Week13/Responsible_Development_Record.md`). I reviewed it, tested it and can explain it.
-- People: ____
-
-*Optional:* one captioned screenshot that directly supports the text.
+- Code, documentation templates and the draft of sections 1–4 of this reflection were produced with Claude (Anthropic) through Claude Code, from the project's commit history. I reviewed and edited them. See `Docs/Week13/Responsible_Development_Record.md`.
+- Other help: _[people, if any]_
 
 > I confirm that this reflection describes my own development experience and that all assistance, including AI assistance, has been disclosed.

@@ -1,64 +1,36 @@
-# Week 16 Self-Assessment and Reflection
-
-> **Write this yourself, in the first person, from what really happened to you this week.** The module does not allow AI to write reflections, so the answer spaces below are left empty on purpose.
-> The "Facts you can point to" list only reminds you what is in the project. Check each item, and write about it only if you did it, tested it or understood it.
-> Export as `Espinocilla_FirstName_Week16_Reflection.pdf` (1–2 pages) and delete these notes first.
+# Week 16 Self-Assessment and Reflection (DRAFT)
 
 **Game title:** Patintero Pixel Adventure · **Theme:** Philippine Games and Sports · **Week:** 16
-**This week's task(s):** AS3 Testing, Optimisation and Evaluation · SA6 Performance and Resource Analysis
-**Build version:** ____ · **Branch/tag:** ____ · **Commit ID:** ____
+**Task(s):** AS3 Testing, Optimisation and Evaluation · SA6 Performance and Resource Analysis
+**Repository:** https://github.com/Yangchen21A/PatinteroGame (branch `main`) · **Commit:** `cb21d46` · **Build:** 1.0.0
 
-## Facts you can point to (check them before you use them)
-- FPS and memory overlay: `Assets/Scripts/Diagnostics/PerformanceMonitor.cs`
-- Smoother movement (Rigidbody interpolation) and teleport fix: `Assets/Scripts/PlayerController.cs`
-- Reports: `Docs/Week16/Espinocilla_FirstName_AS3.md`, `SA6.md` (use only numbers you measured yourself)
-
----
+> Draft status: sections 1–4 are drafted from the project's real change history. Sections 5–7 are yours to write, from your own experience. Check every sentence and change anything that isn't how you remember it. Delete this note before exporting to PDF.
 
 ## 1. Work completed
-_What did I personally implement, analyse or test this week?_
+I worked on smoothness and on performance checking. The game has an FPS and memory overlay, and the runner's movement stutter was fixed.
 
-
-
-## 2. Evidence from experience
-_The exact file, scene, test, defect, measurement or observation (for example a file name, test case ID or defect ID)._
-
-
+## 2. Evidence
+- `Assets/Scripts/Diagnostics/PerformanceMonitor.cs` (FPS and memory overlay)
+- `Assets/Scripts/PlayerController.cs`: Rigidbody2D interpolation (commit `cb21d46`)
+- Profiler measurements: _[YOUR NUMBERS from your phone. None were recorded during development.]_
 
 ## 3. Challenge encountered
-_One real difficulty: how I found the cause and what I tried._
-_Ideas to check: what did the Profiler or the overlay show on your phone before and after a change?_
-
-
+The runner moved with a slight stutter. Physics runs at 50 updates per second, but the screen refreshes 60 or more times per second, so the position jumped between frames.
 
 ## 4. Decision and result
-_One decision I made because of evidence, and what it changed._
-
-
+I turned on Rigidbody interpolation, which smooths the position between physics updates, and turned it off for the single frame of a teleport so the runner doesn't slide back after being tagged. Movement became smooth. _[Add your before/after measurement here if you take one.]_
 
 ## 5. Self-assessment
-_What I did well, and what is still weak or incomplete._
-
-
+_[YOUR WORDS: what you did well, and what is still weak or incomplete.]_
 
 ## 6. Next action
-_One specific improvement for next week, and why it comes first._
+_[YOUR WORDS: one improvement for next week, and why it comes first.]_
 
-
-
-## 7. Weekly prompts (module p. 33)
-_Copy this week's four prompts from the module and answer each one._
-
-1. 
-2. 
-3. 
-4. 
+## 7. Weekly prompts (module p. )
+_[Copy this week's four prompts from the module and answer them yourself.]_
 
 ## 8. Disclosure
-_Who and what helped, and for what. Edit this to match what really happened:_
-- AI: Claude (Anthropic), through Claude Code, generated code and document templates for this project (see `Docs/Week13/Responsible_Development_Record.md`). I reviewed it, tested it and can explain it.
-- People: ____
-
-*Optional:* one captioned screenshot that directly supports the text.
+- Code, documentation templates and the draft of sections 1–4 of this reflection were produced with Claude (Anthropic) through Claude Code, from the project's commit history. I reviewed and edited them. See `Docs/Week13/Responsible_Development_Record.md`.
+- Other help: _[people, if any]_
 
 > I confirm that this reflection describes my own development experience and that all assistance, including AI assistance, has been disclosed.

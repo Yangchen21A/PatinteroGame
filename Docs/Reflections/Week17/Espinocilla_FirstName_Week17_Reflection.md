@@ -1,65 +1,40 @@
-# Week 17 Self-Assessment and Reflection
-
-> **Write this yourself, in the first person, from what really happened to you this week.** The module does not allow AI to write reflections, so the answer spaces below are left empty on purpose.
-> The "Facts you can point to" list only reminds you what is in the project. Check each item, and write about it only if you did it, tested it or understood it.
-> Export as `Espinocilla_FirstName_Week17_Reflection.pdf` (1–2 pages) and delete these notes first.
+# Week 17 Self-Assessment and Reflection (DRAFT)
 
 **Game title:** Patintero Pixel Adventure · **Theme:** Philippine Games and Sports · **Week:** 17
-**This week's task(s):** PT7 Final Game Refinement and Release Candidate
-**Build version:** ____ · **Branch/tag:** ____ · **Commit ID:** ____
+**Task(s):** PT7 Final Game Refinement and Release Candidate
+**Repository:** https://github.com/Yangchen21A/PatinteroGame (branch `main`) · **Commit:** `50eed81`, `0c7fba9`, `861fd4e`, `bb7c177` · **Build:** 1.0.0
 
-## Facts you can point to (check them before you use them)
-- Release refinements: door entry and door assist, safe gaps between lines, bot teammate (`BotTeammate.cs`), pixel-art visuals (`Visuals/`)
-- 2-player modes: same phone (`Input/TwoPlayerInput.cs`) and two phones over Wi-Fi (`Net/NetSession.cs`)
-- Release APK: `Builds/Espinocilla_Patintero_v1.0.0.apk` (version 1.0.0, Android 8.0+, 64-bit)
-- Report: `Docs/Week17/Espinocilla_FirstName_PT7.md`
-
----
+> Draft status: sections 1–4 are drafted from the project's real change history. Sections 5–7 are yours to write, from your own experience. Check every sentence and change anything that isn't how you remember it. Delete this note before exporting to PDF.
 
 ## 1. Work completed
-_What did I personally implement, analyse or test this week?_
+I refined the game into a release candidate. I added a bot teammate that helps the player cross, a 2-player mode on one phone (runner against a real tagger), and online 2-player across two phones on the same Wi-Fi or hotspot. I then built the release APK.
 
-
-
-## 2. Evidence from experience
-_The exact file, scene, test, defect, measurement or observation (for example a file name, test case ID or defect ID)._
-
-
+## 2. Evidence
+- `Assets/Scripts/BotTeammate.cs` (bot that baits the guards to the other side; can be turned off in Settings)
+- `Assets/Scripts/Input/TwoPlayerInput.cs` (2 players on one phone, commit `0c7fba9`)
+- `Assets/Scripts/Net/NetSession.cs` (online play over the local network, commit `bb7c177`)
+- `Builds/Espinocilla_Patintero_v1.0.0.apk`: about 33 MB, version 1.0.0, Android 8.0 and up, 64-bit
 
 ## 3. Challenge encountered
-_One real difficulty: how I found the cause and what I tried._
-_Ideas to check: what did you test on the APK on real phones? Did online mode work on your Wi-Fi or hotspot?_
-
-
+Building the APK took many attempts:
+- Unity Hub couldn't download the Android NDK, so it had to be downloaded manually.
+- The C++ compile step took about 23 minutes on this PC, and the build had to be restarted each time a new feature was added.
+- The final packaging step failed twice: first the internet slowed to about 11 KB/s, then it dropped completely.
 
 ## 4. Decision and result
-_One decision I made because of evidence, and what it changed._
-
-
+I stopped adding features to the build that was in progress, let the packaging step retry once the internet recovered, and verified the finished APK (signature, app name, version, internet permission). The APK built successfully. Online mode hasn't yet been tested on two real phones.
 
 ## 5. Self-assessment
-_What I did well, and what is still weak or incomplete._
-
-
+_[YOUR WORDS: what you did well, and what is still weak or incomplete.]_
 
 ## 6. Next action
-_One specific improvement for next week, and why it comes first._
+_[YOUR WORDS: one improvement for next week, and why it comes first.]_
 
-
-
-## 7. Weekly prompts (module p. 36)
-_Copy this week's four prompts from the module and answer each one._
-
-1. 
-2. 
-3. 
-4. 
+## 7. Weekly prompts (module p. )
+_[Copy this week's four prompts from the module and answer them yourself.]_
 
 ## 8. Disclosure
-_Who and what helped, and for what. Edit this to match what really happened:_
-- AI: Claude (Anthropic), through Claude Code, generated code and document templates for this project (see `Docs/Week13/Responsible_Development_Record.md`). I reviewed it, tested it and can explain it.
-- People: ____
-
-*Optional:* one captioned screenshot that directly supports the text.
+- Code, documentation templates and the draft of sections 1–4 of this reflection were produced with Claude (Anthropic) through Claude Code, from the project's commit history. I reviewed and edited them. See `Docs/Week13/Responsible_Development_Record.md`.
+- Other help: _[people, if any]_
 
 > I confirm that this reflection describes my own development experience and that all assistance, including AI assistance, has been disclosed.

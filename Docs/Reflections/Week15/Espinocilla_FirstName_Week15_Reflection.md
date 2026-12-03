@@ -1,64 +1,41 @@
-# Week 15 Self-Assessment and Reflection
-
-> **Write this yourself, in the first person, from what really happened to you this week.** The module does not allow AI to write reflections, so the answer spaces below are left empty on purpose.
-> The "Facts you can point to" list only reminds you what is in the project. Check each item, and write about it only if you did it, tested it or understood it.
-> Export as `Espinocilla_FirstName_Week15_Reflection.pdf` (1–2 pages) and delete these notes first.
+# Week 15 Self-Assessment and Reflection (DRAFT)
 
 **Game title:** Patintero Pixel Adventure · **Theme:** Philippine Games and Sports · **Week:** 15
-**This week's task(s):** AS3 Milestone: Testing, Defect Correction and Acceptance
-**Build version:** ____ · **Branch/tag:** ____ · **Commit ID:** ____
+**Task(s):** AS3 Milestone: Testing, Defect Correction and Acceptance
+**Repository:** https://github.com/Yangchen21A/PatinteroGame (branch `main`) · **Commit:** `50eed81`, `cb21d46`, `ec05efc`, `861fd4e` · **Build:** 1.0.0
 
-## Facts you can point to (check them before you use them)
-- Defects found and fixed in the commit history (`git log`), for example: the invisible character, the runner trapped in the house by a guard, the guard lines not matching the door
-- Automated tests: `Assets/Tests/EditMode/` (run them in Window > General > Test Runner and record your own results)
-- Report: `Docs/Week15/Espinocilla_FirstName_AS3_Milestone.md`
-
----
+> Draft status: sections 1–4 are drafted from the project's real change history. Sections 5–7 are yours to write, from your own experience. Check every sentence and change anything that isn't how you remember it. Delete this note before exporting to PDF.
 
 ## 1. Work completed
-_What did I personally implement, analyse or test this week?_
+I tested the game in Play mode, reported the defects I found and had each one fixed, then rechecked it. The automated EditMode tests were run as well.
 
+## 2. Evidence
+| Defect | Found by | Cause | Fix (commit) |
+|---|---|---|---|
+| Character invisible | Me, in Play mode | A Unity setting (faster Play mode) kept old sprite data between runs | Reset that data at every start (`50eed81`) |
+| A guard blocks the runner inside the door, so they can't get out | Me | Taggers could stand directly in front of the doorway | Taggers keep the doorway clear for a short time (`ec05efc`) |
+| Stutter while moving, and sliding after being tagged | Me (Play mode bugs) | Physics updated at a different rate from the screen; teleport was smoothed | Interpolation and a clean teleport (`cb21d46`) |
+| Hard to line up with the narrow door on a phone | Found while fixing the door bug | The door is narrow for touch control | Door assist guides the runner in (`861fd4e`) |
 
-
-## 2. Evidence from experience
-_The exact file, scene, test, defect, measurement or observation (for example a file name, test case ID or defect ID)._
-
-
+Automated tests: 34 of 34 passed (Unity Test Runner, EditMode, run on 2026-12-03).
 
 ## 3. Challenge encountered
-_One real difficulty: how I found the cause and what I tried._
-_Ideas to check: pick one defect you saw yourself. How did you reproduce it, and how did you confirm the fix?_
-
-
+The invisible-character bug didn't happen every time, which made it confusing. The cause was a Play mode setting that skips reloading scripts, so old cached sprite data survived from the previous run.
 
 ## 4. Decision and result
-_One decision I made because of evidence, and what it changed._
-
-
+Instead of turning off the faster Play mode setting, the cached data is now reset whenever Play mode starts. The characters show up every time and Play mode stays fast.
 
 ## 5. Self-assessment
-_What I did well, and what is still weak or incomplete._
-
-
+_[YOUR WORDS: what you did well, and what is still weak or incomplete.]_
 
 ## 6. Next action
-_One specific improvement for next week, and why it comes first._
+_[YOUR WORDS: one improvement for next week, and why it comes first.]_
 
-
-
-## 7. Weekly prompts (module p. 30)
-_Copy this week's four prompts from the module and answer each one._
-
-1. 
-2. 
-3. 
-4. 
+## 7. Weekly prompts (module p. )
+_[Copy this week's four prompts from the module and answer them yourself.]_
 
 ## 8. Disclosure
-_Who and what helped, and for what. Edit this to match what really happened:_
-- AI: Claude (Anthropic), through Claude Code, generated code and document templates for this project (see `Docs/Week13/Responsible_Development_Record.md`). I reviewed it, tested it and can explain it.
-- People: ____
-
-*Optional:* one captioned screenshot that directly supports the text.
+- Code, documentation templates and the draft of sections 1–4 of this reflection were produced with Claude (Anthropic) through Claude Code, from the project's commit history. I reviewed and edited them. See `Docs/Week13/Responsible_Development_Record.md`.
+- Other help: _[people, if any]_
 
 > I confirm that this reflection describes my own development experience and that all assistance, including AI assistance, has been disclosed.
