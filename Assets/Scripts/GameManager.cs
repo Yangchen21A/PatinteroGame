@@ -47,21 +47,37 @@ public class GameManager : MonoBehaviour
 
     public static GameManager Instance { get; private set; }
     public static bool IsPlaying => Instance != null && Instance.state == State.Playing;
+    /// <summary>True when this device runs the game rules (false on the online tagger's phone, which only displays).</summary>
+    public static bool IsSimulating => IsPlaying && !Instance.IsOnlineClient;
 
     public State state { get; private set; } = State.Menu;
     public PatinteroRun Run { get; private set; }
-    public int Score => Run?.Score ?? 0;
-    public int Lives => Run?.Lives ?? 0;
-    public int PointsToWin => Run?.PointsToWin ?? pointsToWin;
-    public bool HeadingUp => Run?.HeadingUp ?? true;
+    public int Score => IsOnlineClient ? remote.score : Run?.Score ?? 0;
+    public int Lives => IsOnlineClient ? remote.lives : Run?.Lives ?? 0;
+    public int PointsToWin => IsOnlineClient ? remote.pointsToWin : Run?.PointsToWin ?? pointsToWin;
+    public bool HeadingUp => IsOnlineClient ? remote.headingUp : Run?.HeadingUp ?? true;
 
-    /// <summary>Local 2-player mode: player 1 is the runner, player 2 steers one tagger.</summary>
+    /// <summary>2-player mode (same phone or online): player 1 is the runner, player 2 steers one tagger.</summary>
     public bool TwoPlayer { get; private set; }
+    /// <summary>Online match, this phone is the host (player 1, runner).</summary>
+    public bool IsOnlineHost { get; private set; }
+    /// <summary>Online match, this phone is player 2 (tagger) and only shows what the host sends.</summary>
+    public bool IsOnlineClient { get; private set; }
+    /// <summary>2 players sharing this one device (split screen / keyboard).</summary>
+    public bool LocalTwoPlayer => TwoPlayer && !IsOnlineHost && !IsOnlineClient;
+    /// <summary>Message for the main menu after an online match ended (e.g. connection lost).</summary>
+    public string OnlineNotice { get; set; }
     /// <summary>The tagger player 2 controls right now (null in 1-player mode).</summary>
     public Tagger P2Tagger { get; private set; }
     public float RunSeconds { get; private set; }
     public bool LastRunWasNewBest { get; private set; }
-    public string FlashMessage => Time.time < flashUntil ? flashMessage : null;
+    public string FlashMessage => IsOnlineClient
+        ? (string.IsNullOrEmpty(remote.flash) ? null : remote.flash)
+        : (Time.time < flashUntil ? flashMessage : null);
+
+    private NetSession.Snapshot remote = new NetSession.Snapshot();
+    private readonly NetSession.Snapshot outgoing = new NetSession.Snapshot();
+    private NetSession Net => NetSession.Instance;
 
     private PlayerController player;
     private Vector2 playerStart;
@@ -107,6 +123,7 @@ public class GameManager : MonoBehaviour
         if (GetComponent<TouchJoystick>() == null) gameObject.AddComponent<TouchJoystick>();
         if (GetComponent<PerformanceMonitor>() == null) gameObject.AddComponent<PerformanceMonitor>();
         if (GetComponent<TwoPlayerInput>() == null) gameObject.AddComponent<TwoPlayerInput>();
+        if (GetComponent<NetSession>() == null) gameObject.AddComponent<NetSession>();
     }
 
     private void OnDestroy()
@@ -322,6 +339,7 @@ public class GameManager : MonoBehaviour
 
     public void QuitToMenu()
     {
+        EndOnline();
         Run = null;
         SetPlayer2Tagger(null);
         player.Teleport(playerStart);
@@ -375,18 +393,157 @@ public class GameManager : MonoBehaviour
 
     public void Pause()
     {
+        if (IsOnlineClient) { if (state == State.Playing) Net?.RequestPause(); return; } // the host decides
         if (state == State.Playing) SetState(State.Paused);
     }
 
     public void Resume()
     {
+        if (IsOnlineClient) { if (state == State.Paused) Net?.RequestResume(); return; }
         if (state == State.Paused) SetState(State.Playing);
+    }
+
+    // ---------------- Online 2-player (two phones) ----------------
+
+    /// <summary>Starts / ends online matches when the network session connects or drops.</summary>
+    private void PollOnline()
+    {
+        var net = Net;
+        if (net == null) return;
+
+        if (IsOnlineHost || IsOnlineClient)
+        {
+            if (!net.Connected)
+            {
+                string reason = net.EndReason ?? "The online game ended.";
+                QuitToMenu();
+                OnlineNotice = reason;
+                return;
+            }
+        }
+        else if (state == State.Menu && net.Connected)
+        {
+            if (net.CurrentRole == NetSession.Role.Host) StartOnlineHostMatch();
+            else if (net.CurrentRole == NetSession.Role.Client) EnterOnlineClient();
+        }
+
+        if (IsOnlineHost)
+        {
+            if (net.PauseRequested) { net.PauseRequested = false; Pause(); }
+            if (net.ResumeRequested) { net.ResumeRequested = false; Resume(); }
+        }
+    }
+
+    /// <summary>This phone hosts: player 1 runs here, player 2's tagger input comes over the network.</summary>
+    private void StartOnlineHostMatch()
+    {
+        IsOnlineHost = true;
+        IsOnlineClient = false;
+        OnlineNotice = null;
+        TwoPlayer = true;
+        StartRun();
+    }
+
+    /// <summary>This phone is player 2: it shows the host's game and sends tagger input.</summary>
+    private void EnterOnlineClient()
+    {
+        IsOnlineClient = true;
+        IsOnlineHost = false;
+        TwoPlayer = true;
+        OnlineNotice = null;
+        Run = null;
+        SetPlayer2Tagger(null);
+        player.SetRemoteDriven(true);
+        remote = new NetSession.Snapshot
+        {
+            state = (byte)State.Ready, pointsToWin = pointsToWin, lives = startingLives,
+            headingUp = true, player = playerStart, botActive = bot != null && bot.gameObject.activeSelf
+        };
+        SetState(State.Ready);
+    }
+
+    /// <summary>Leaves any online match (also closes the connection).</summary>
+    private void EndOnline()
+    {
+        if (!IsOnlineHost && !IsOnlineClient) return;
+        if (IsOnlineClient) player.SetRemoteDriven(false);
+        if (Net != null && Net.CurrentRole != NetSession.Role.None) Net.Stop(null);
+        IsOnlineHost = IsOnlineClient = false;
+        TwoPlayer = false;
+        remote = new NetSession.Snapshot();
+        ApplyBotSetting();
+    }
+
+    /// <summary>Host: sends what the other phone needs to draw the game.</summary>
+    private void SendOnlineState()
+    {
+        var s = outgoing;
+        s.state = (byte)state;
+        s.score = Score;
+        s.lives = Lives;
+        s.pointsToWin = PointsToWin;
+        s.headingUp = HeadingUp;
+        s.runSeconds = RunSeconds;
+        s.playerVisible = player.SpriteRenderer == null || player.SpriteRenderer.enabled;
+        s.player = player.transform.position;
+        s.botActive = bot != null && bot.gameObject.activeSelf;
+        s.bot = bot != null ? (Vector2)bot.transform.position : Vector2.zero;
+        if (s.taggers.Length != taggers.Count) s.taggers = new Vector2[taggers.Count];
+        for (int i = 0; i < taggers.Count; i++) s.taggers[i] = taggers[i].transform.position;
+        s.p2Index = P2Tagger != null ? taggers.IndexOf(P2Tagger) : -1;
+        s.flash = FlashMessage ?? "";
+        Net.SendStateIfDue(s);
+    }
+
+    /// <summary>Player 2's phone: show the latest state from the host (smoothed) and send our input.</summary>
+    private void UpdateOnlineClient()
+    {
+        var net = Net;
+        if (net.Latest != null) remote = net.Latest;
+
+        var hostState = (State)remote.state;
+        if (hostState != state) SetState(hostState);
+        RunSeconds = remote.runSeconds;
+
+        float k = 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime);
+        Follow(player.transform, remote.player, k);
+        for (int i = 0; i < taggers.Count && i < remote.taggers.Length; i++) Follow(taggers[i].transform, remote.taggers[i], k);
+        if (bot != null)
+        {
+            if (bot.gameObject.activeSelf != remote.botActive) bot.gameObject.SetActive(remote.botActive);
+            if (remote.botActive) Follow(bot.transform, remote.bot, k);
+        }
+        SetPlayer2Tagger(remote.p2Index >= 0 && remote.p2Index < taggers.Count ? taggers[remote.p2Index] : null);
+
+        net.LocalInput = state == State.Playing && TwoPlayerInput.Instance != null ? TwoPlayerInput.Instance.Value : 0f;
+
+        // Keys: Esc / Back and P ask the host to pause / resume; on other screens Esc leaves.
+        bool back = Input.GetKeyDown(KeyCode.Escape);
+        if (state == State.Playing && (back || Input.GetKeyDown(KeyCode.P))) Pause();
+        else if (state == State.Paused && (back || Input.GetKeyDown(KeyCode.P))) Resume();
+        else if (back && state != State.Paused) QuitToMenu();
+    }
+
+    private static void Follow(Transform t, Vector2 target, float k)
+    {
+        Vector3 p = t.position;
+        Vector2 next = ((Vector2)p - target).sqrMagnitude > 1.5f * 1.5f ? target : Vector2.Lerp(p, target, k); // snap on teleports
+        t.position = new Vector3(next.x, next.y, p.z);
     }
 
     // ---------------- Loop ----------------
 
     private void Update()
     {
+        PollOnline();
+        if (IsOnlineClient)
+        {
+            UpdateOnlineClient();
+            UpdateBlink();
+            if (Screen.width != lastScreenW || Screen.height != lastScreenH) FitCamera();
+            return;
+        }
+
         bool back = Input.GetKeyDown(KeyCode.Escape); // Esc on desktop, Back button on Android
 
         switch (state)
@@ -414,6 +571,7 @@ public class GameManager : MonoBehaviour
         }
 
         UpdateBlink();
+        if (IsOnlineHost) SendOnlineState();
 
         if (Screen.width != lastScreenW || Screen.height != lastScreenH) FitCamera();
     }
@@ -530,7 +688,8 @@ public class GameManager : MonoBehaviour
                     (best == null || Mathf.Abs(t.HomeY - y) < Mathf.Abs(best.HomeY - y))) best = t;
 
         SetPlayer2Tagger(best);
-        if (P2Tagger != null) P2Tagger.humanInput = TwoPlayerInput.Instance != null ? TwoPlayerInput.Instance.Value : 0f;
+        float p2 = IsOnlineHost ? (Net != null ? Net.RemoteInput : 0f) : (TwoPlayerInput.Instance != null ? TwoPlayerInput.Instance.Value : 0f);
+        if (P2Tagger != null) P2Tagger.humanInput = p2;
     }
 
     private void SetPlayer2Tagger(Tagger t)
@@ -560,8 +719,8 @@ public class GameManager : MonoBehaviour
     private void SetState(State newState)
     {
         state = newState;
-        player.canMove = newState == State.Playing;
-        Time.timeScale = newState == State.Paused ? 0f : 1f;
+        player.canMove = newState == State.Playing && !IsOnlineClient; // the online tagger phone only displays the runner
+        Time.timeScale = newState == State.Paused && !IsOnlineClient ? 0f : 1f; // the client keeps drawing while the host is paused
         if (newState == State.Playing) invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + 0.5f);
     }
 
@@ -591,6 +750,7 @@ public class GameManager : MonoBehaviour
     {
         var sr = player.SpriteRenderer;
         if (sr == null) return;
+        if (IsOnlineClient) { sr.enabled = remote.playerVisible; return; } // the host decides the blink
         bool blinking = state == State.Playing && Time.time < invulnerableUntil;
         sr.enabled = !blinking || Mathf.Repeat(Time.time * 10f, 1f) > 0.5f;
     }

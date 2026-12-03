@@ -16,6 +16,7 @@ A pixel-art digital version of **Patintero**, the Filipino street game. You are 
 - The grass between two lines is a safe gap: wait there for an opening, then dash.
 - A green **bot teammate** waits by your next line, on the other side, and lures the tagger away (taggers chase whichever runner is closest to their line). It can't be tagged or score; turn it off in Settings.
 - **2 PLAYERS: Runner vs Tagger** (local, same phone/keyboard): player 1 runs (left half of the screen / WASD); player 2 steers the tagger with the white ring, which is always the one guarding the runner's next line (right half of the screen, drag left/right / arrows or J/L). The other taggers stay on AI. 2-player games are not recorded on the profile or leaderboard.
+- **ONLINE: 2 phones (same Wi-Fi or hotspot)**: phone 1 taps HOST and is the runner; phone 2 taps JOIN, picks the game from the list (or types the address shown on the host) and steers the white-ring tagger by dragging anywhere. The host phone runs the game and sends the state to phone 2 about 30 times a second over UDP (ports 47777/47778, local network only, no internet or account). If either phone leaves or the connection drops for 5 s, both return to the menu with a message.
 
 ## Install
 - **APK:** copy `Espinocilla_Patintero_v<version>.apk` to an Android phone → allow "Install unknown apps" → install.
@@ -51,6 +52,7 @@ Window > General > Test Runner > **EditMode** > Run All.
 - Save signature stops casual editing, not reverse-engineering of the APK.
 - Profiles do not transfer between phones.
 - IMGUI interface; no screen-reader support.
+- Online mode works only on the same local network; messages are not encrypted (only nicknames, positions, score and input are sent). Some routers block device-to-device traffic ("AP/client isolation") - use one phone's hotspot instead. If the game doesn't appear in the list, type the host's address.
 
 ## Credits
 See the in-game Credits screen and [`Docs/Week13/Responsible_Development_Record.md`](Docs/Week13/Responsible_Development_Record.md). Parts of the code and documentation templates were drafted with AI assistance (Claude, Anthropic) and reviewed by the student.

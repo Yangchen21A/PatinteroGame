@@ -47,7 +47,7 @@ public class BotTeammate : MonoBehaviour
     private void Update()
     {
         var gm = GameManager.Instance;
-        if (player == null || gm == null || !GameManager.IsPlaying || lineYs.Length == 0) return;
+        if (player == null || gm == null || !GameManager.IsSimulating || lineYs.Length == 0) return;
 
         Vector2 p = player.position;
         bool up = gm.HeadingUp;

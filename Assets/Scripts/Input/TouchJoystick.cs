@@ -86,7 +86,8 @@ public class TouchJoystick : MonoBehaviour
     {
         // 2-player mode: the right half of the screen belongs to player 2 (the tagger).
         var gm = GameManager.Instance;
-        if (gm != null && gm.TwoPlayer && TwoPlayerInput.IsPlayer2Side(screenPos)) return false;
+        if (gm != null && gm.IsOnlineClient) return false; // online player 2 doesn't steer the runner
+        if (gm != null && gm.LocalTwoPlayer && TwoPlayerInput.IsPlayer2Side(screenPos)) return false;
         var gui = new Vector2(screenPos.x, Screen.height - screenPos.y);
         return !blockedRect.Contains(gui);
     }

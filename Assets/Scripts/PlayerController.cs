@@ -56,7 +56,7 @@ public class PlayerController : MonoBehaviour
         // Keyboard (desktop) ...
         Vector2 input;
         var gm = GameManager.Instance;
-        if (gm != null && gm.TwoPlayer)
+        if (gm != null && gm.LocalTwoPlayer)
         {
             // 2-player mode: the arrow keys belong to player 2 (the tagger), so the runner uses WASD only.
             input = new Vector2((Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f),
@@ -73,9 +73,25 @@ public class PlayerController : MonoBehaviour
     }
 
     private bool restoreInterpolation;
+    private bool remoteDriven;
+
+    /// <summary>
+    /// Online 2-player, tagger's phone: the runner is moved by the positions the host sends,
+    /// so physics and input are switched off here.
+    /// </summary>
+    public void SetRemoteDriven(bool on)
+    {
+        remoteDriven = on;
+        movement = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
+        rb.simulated = !on;
+        rb.interpolation = on ? RigidbodyInterpolation2D.None : RigidbodyInterpolation2D.Interpolate;
+        if (!on) rb.position = transform.position;
+    }
 
     private void FixedUpdate()
     {
+        if (remoteDriven) return;
         if (restoreInterpolation)
         {
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;

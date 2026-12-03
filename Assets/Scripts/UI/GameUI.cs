@@ -15,7 +15,8 @@ using UnityEngine;
 /// </summary>
 public class GameUI : MonoBehaviour
 {
-    private enum Screen2 { ProfileSelect, MainMenu, HowToPlay, Settings, Leaderboard, Credits }
+    private enum Screen2 { ProfileSelect, MainMenu, HowToPlay, Settings, Leaderboard, Credits, Online, OnlineHost, OnlineJoin }
+    private string joinAddress = "";
 
     private Screen2 screen = Screen2.ProfileSelect;
     private Screen2 settingsReturn = Screen2.MainMenu;
@@ -144,12 +145,16 @@ public class GameUI : MonoBehaviour
             case Screen2.Settings: DrawSettings(); break;
             case Screen2.Leaderboard: DrawLeaderboard(); break;
             case Screen2.Credits: DrawCredits(); break;
+            case Screen2.Online: DrawOnline(); break;
+            case Screen2.OnlineHost: DrawOnlineHost(); break;
+            case Screen2.OnlineJoin: DrawOnlineJoin(); break;
         }
 
         // Esc / Android Back. Checked on one event type so it runs once per frame.
         if (Event.current.type == EventType.Repaint && Input.GetKeyDown(KeyCode.Escape))
         {
             if (screen == Screen2.Settings) CloseSettings();
+            else if (screen == Screen2.OnlineHost || screen == Screen2.OnlineJoin) { NetSession.Instance?.Stop(null); Go(Screen2.Online); }
             else if (screen != Screen2.MainMenu && screen != Screen2.ProfileSelect) Go(Screen2.MainMenu);
         }
     }
@@ -242,9 +247,11 @@ public class GameUI : MonoBehaviour
         GUILayout.Label("PATINTERO", title);
         GUILayout.Label($"Hi, {p.displayName}!   Best score: {p.bestScore}   Wins: {p.wins}/{p.gamesPlayed}", center);
         if (!string.IsNullOrEmpty(GameServices.Save.LastError)) GUILayout.Label("! " + GameServices.Save.LastError, small);
+        if (!string.IsNullOrEmpty(gm.OnlineNotice)) GUILayout.Label("! " + gm.OnlineNotice, center);
         Space();
-        if (Button("PLAY (1 player)")) gm.StartRun(false);
-        if (Button("2 PLAYERS: Runner vs Tagger")) gm.StartRun(true);
+        if (Button("PLAY (1 player)")) { gm.OnlineNotice = null; gm.StartRun(false); }
+        if (Button("2 PLAYERS on this phone: Runner vs Tagger")) { gm.OnlineNotice = null; gm.StartRun(true); }
+        if (Button("ONLINE: 2 phones (same Wi-Fi)")) { gm.OnlineNotice = null; Go(Screen2.Online); }
         if (Button("How to play")) Go(Screen2.HowToPlay);
         if (Button("Leaderboard")) Go(Screen2.Leaderboard);
         if (Button("Settings")) { settingsReturn = Screen2.MainMenu; settingsFromPause = false; Go(Screen2.Settings); }
@@ -260,6 +267,81 @@ public class GameUI : MonoBehaviour
     {
         screen = s;
         scroll = Vector2.zero;
+    }
+
+    // ---------------- Online (two phones) ----------------
+
+    private void DrawOnline()
+    {
+        BeginPanel();
+        GUILayout.Label("ONLINE: 2 PHONES", title);
+        GUILayout.Label("Both phones must be on the SAME Wi-Fi (or one phone's hotspot). No internet or account needed.\n\n" +
+                        "Phone 1 taps HOST and plays the RUNNER.\nPhone 2 taps JOIN and plays the TAGGER (drag left/right anywhere on the screen).", center);
+        Space();
+        if (Button("HOST: I am the RUNNER"))
+        {
+            var name = GameServices.Save.ActiveProfile?.displayName ?? "Runner";
+            if (NetSession.Instance != null && NetSession.Instance.StartHost(name)) Go(Screen2.OnlineHost);
+        }
+        if (Button("JOIN: I am the TAGGER"))
+        {
+            if (NetSession.Instance != null && NetSession.Instance.StartBrowsing()) Go(Screen2.OnlineJoin);
+        }
+        var net = NetSession.Instance;
+        if (net != null && !string.IsNullOrEmpty(net.Status)) GUILayout.Label("! " + net.Status, center);
+        if (Button("Back")) Go(Screen2.MainMenu);
+        EndPanel();
+    }
+
+    private void DrawOnlineHost()
+    {
+        var net = NetSession.Instance;
+        if (net == null || net.CurrentRole != NetSession.Role.Host) { Go(string.IsNullOrEmpty(gm.OnlineNotice) ? Screen2.Online : Screen2.MainMenu); return; }
+
+        BeginPanel();
+        GUILayout.Label("HOSTING", title);
+        GUILayout.Label(net.Status, center);
+        Space();
+        GUILayout.Label("On the other phone: ONLINE > JOIN, then pick this game:", center);
+        GUILayout.Label($"{GameServices.Save.ActiveProfile?.displayName}   ({net.LocalAddress})", title);
+        GUILayout.Label("If it doesn't appear, type this address on the other phone.", small);
+        Space();
+        if (Button("Cancel")) { net.Stop(null); Go(Screen2.Online); }
+        EndPanel();
+    }
+
+    private void DrawOnlineJoin()
+    {
+        var net = NetSession.Instance;
+        if (net == null || net.CurrentRole != NetSession.Role.Client) { Go(string.IsNullOrEmpty(gm.OnlineNotice) ? Screen2.Online : Screen2.MainMenu); return; }
+
+        BeginPanel();
+        GUILayout.Label("JOIN A GAME", title);
+        GUILayout.Label(net.Status, center);
+        Space();
+
+        if (!net.Connecting)
+        {
+            if (net.Hosts.Count == 0) GUILayout.Label("No games found yet... (the other phone must tap HOST)", center);
+            foreach (var h in net.Hosts)
+                if (Button($"Join {h.name}  ({h.endPoint.Address})")) net.Connect(h.endPoint);
+
+            Space();
+            GUILayout.Label("Or type the address shown on the host phone:", label);
+            GUILayout.BeginHorizontal();
+            joinAddress = GUILayout.TextField(joinAddress, 15, field, GUILayout.Height(ButtonHeight), GUILayout.Width(unit * 12));
+            if (GUILayout.Button("Join", button, GUILayout.Height(ButtonHeight)))
+            {
+                Sfx.Play(Sfx.Sound.Click);
+                if (NetSession.TryParseAddress(joinAddress, out var ep)) net.Connect(ep);
+                else formError = "That doesn't look like an address (example: 192.168.1.23).";
+            }
+            GUILayout.EndHorizontal();
+            if (!string.IsNullOrEmpty(formError)) GUILayout.Label("! " + formError, small);
+        }
+        Space();
+        if (Button("Cancel")) { formError = null; net.Stop(null); Go(Screen2.Online); }
+        EndPanel();
     }
 
     private void DrawHowToPlay()
@@ -279,6 +361,8 @@ public class GameUI : MonoBehaviour
             "2 PLAYERS (same phone): player 1 is the RUNNER, player 2 steers the tagger with the WHITE ring - always the one on the\n" +
             "   runner's next line. Phone: P1 drags on the LEFT half, P2 drags left/right on the RIGHT half. Keyboard: P1 WASD, P2 arrows or J/L.\n" +
             "   The runner wins by scoring " + gm.pointsToWin + " points; the tagger wins by taking all the runner's lives. 2-player games don't change your scores.\n\n" +
+            "ONLINE (2 phones on the same Wi-Fi or a phone hotspot): phone 1 taps HOST (runner), phone 2 taps JOIN (tagger) and picks the game\n" +
+            "   or types the address shown on the host. Phone 2 drags left/right anywhere to steer its tagger.\n\n" +
             "CONTROLS\nPhone: touch anywhere and drag to move (a joystick appears under your finger). Tap II to pause.\n" +
             "Keyboard: WASD / Arrow keys to move, P or Esc to pause, Space to start.\n\n" +
             "TIP: Wait for a tagger to move away, then dash through the gap!", label);
@@ -484,7 +568,10 @@ public class GameUI : MonoBehaviour
         if (gm.RunSeconds < 6f)
         {
             var hint = new Rect(safe.x, safe.yMax - lineH * 1.6f, safe.width, lineH);
-            ShadowLabel(hint, "P1 RUNNER: left half / WASD          P2 TAGGER: right half / arrows", center);
+            string hintText = gm.IsOnlineClient ? "YOU are P2 TAGGER (white ring): drag left/right anywhere"
+                            : gm.IsOnlineHost ? "YOU are the RUNNER - player 2 steers the white-ring tagger on the other phone"
+                            : "P1 RUNNER: left half / WASD          P2 TAGGER: right half / arrows";
+            ShadowLabel(hint, hintText, center);
         }
     }
 
@@ -521,7 +608,19 @@ public class GameUI : MonoBehaviour
     {
         BeginPanel(0.7f, 0.6f);
         GUILayout.Label("Ready?", title);
-        if (gm.TwoPlayer)
+        if (gm.IsOnlineClient)
+        {
+            GUILayout.Label("CONNECTED! You are P2, the TAGGER.\nYou steer the tagger with the WHITE ring - always the one on the runner's next line.\n" +
+                            "Drag left/right anywhere on the screen (keyboard: arrows or J/L).\n\nWaiting for the runner to press START...", center);
+            Space();
+            if (Button("Leave game")) { gm.QuitToMenu(); Go(Screen2.MainMenu); }
+            EndPanel();
+            return;
+        }
+        if (gm.IsOnlineHost)
+            GUILayout.Label("ONLINE MATCH - player 2 is connected on the other phone.\nYou are the RUNNER: get into the house DOOR and back " + gm.PointsToWin + " times.\n\n" +
+                            "Drag anywhere to move  |  Keyboard: WASD / Arrows", center);
+        else if (gm.TwoPlayer)
             GUILayout.Label("2 PLAYERS\nP1 RUNNER: get into the house DOOR and back " + gm.PointsToWin + " times.\n" +
                             "P2 TAGGER: you steer the tagger with the WHITE ring (the one on the runner's next line).\n\n" +
                             "Phone: P1 drags on the LEFT half, P2 drags left/right on the RIGHT half\nKeyboard: P1 WASD  |  P2 arrows or J/L", center);
@@ -530,7 +629,7 @@ public class GameUI : MonoBehaviour
                         "Drag your finger to move  |  Keyboard: WASD / Arrows", center);
         Space();
         if (Button("START  (tap or Space)")) gm.BeginPlaying();
-        if (Button("Back to menu")) gm.QuitToMenu();
+        if (Button(gm.IsOnlineHost ? "End online match" : "Back to menu")) { gm.QuitToMenu(); Go(Screen2.MainMenu); }
         EndPanel();
     }
 
@@ -538,6 +637,15 @@ public class GameUI : MonoBehaviour
     {
         BeginPanel(0.6f, 0.7f);
         GUILayout.Label("Paused", title);
+        if (gm.IsOnlineClient)
+        {
+            GUILayout.Label("The game is paused.", center);
+            if (Button("Resume")) gm.Resume();
+            if (Button("Leave game")) Confirm("Leave this online game?", () => { gm.QuitToMenu(); Go(Screen2.MainMenu); });
+            EndPanel();
+            return;
+        }
+        if (gm.IsOnlineHost) GUILayout.Label("Online match: player 2 sees this pause too.", center);
         if (Button("Resume")) gm.Resume();
         if (Button("Restart")) gm.StartRun();
         if (Button("Settings")) { settingsFromPause = true; scroll = Vector2.zero; }
@@ -551,7 +659,23 @@ public class GameUI : MonoBehaviour
         bool won = gm.state == GameManager.State.Won;
         var p = GameServices.Save.ActiveProfile;
         BeginPanel(0.6f, 0.75f);
-        if (gm.TwoPlayer)
+        if (gm.IsOnlineClient)
+        {
+            GUILayout.Label(won ? "THE RUNNER WINS" : "YOU WIN, TAGGER!", title);
+            GUILayout.Label($"Runner score: {gm.Score}/{gm.PointsToWin}   Time: {gm.RunSeconds:0.0}s", center);
+            GUILayout.Label("Waiting for the runner to play again...", center);
+            Space();
+            if (Button("Leave game")) { gm.QuitToMenu(); Go(Screen2.MainMenu); }
+            EndPanel();
+            return;
+        }
+        if (gm.IsOnlineHost)
+        {
+            GUILayout.Label(won ? "YOU WIN, RUNNER!" : "THE TAGGER WINS", title);
+            GUILayout.Label($"Score: {gm.Score}/{gm.PointsToWin}   Time: {gm.RunSeconds:0.0}s", center);
+            GUILayout.Label("Online match - not recorded on your profile.", center);
+        }
+        else if (gm.TwoPlayer)
         {
             GUILayout.Label(won ? "P1 RUNNER WINS!" : "P2 TAGGER WINS!", title);
             GUILayout.Label($"Runner score: {gm.Score}/{gm.PointsToWin}   Time: {gm.RunSeconds:0.0}s", center);
@@ -567,7 +691,7 @@ public class GameUI : MonoBehaviour
         if (!string.IsNullOrEmpty(GameServices.Save.LastError)) GUILayout.Label("! " + GameServices.Save.LastError, small);
         Space();
         if (Button("Play again (R)")) gm.StartRun();
-        if (Button("Main menu")) { gm.QuitToMenu(); Go(Screen2.MainMenu); }
+        if (Button(gm.IsOnlineHost ? "End online match" : "Main menu")) { gm.QuitToMenu(); Go(Screen2.MainMenu); }
         EndPanel();
     }
 

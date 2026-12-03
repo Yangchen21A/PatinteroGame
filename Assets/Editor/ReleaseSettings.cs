@@ -48,6 +48,8 @@ public static class ReleaseSettings
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+        // Online 2-player mode (two phones on the same Wi-Fi) uses UDP sockets: needs the INTERNET permission.
+        PlayerSettings.Android.forceInternetPermission = true;
 
         var icon = GetOrCreateIcon();
         if (icon != null) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);

@@ -1,8 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Player 2 (tagger) controls for the local 2-player mode, on the same phone or keyboard:
-///  - Phone: touch the RIGHT half of the screen and drag left/right (the runner uses the left half).
+/// Player 2 (tagger) controls, for 2 players on one phone or on player 2's own phone (online):
+///  - Phone: drag left/right on the RIGHT half of the screen (shared phone) or anywhere (own phone).
 ///  - Keyboard: Left/Right arrows or J/L (the runner uses WASD).
 ///  - Mouse (editor): press on the right half and drag.
 /// Value is -1..1 along the controlled tagger's line.
@@ -32,7 +32,8 @@ public class TwoPlayerInput : MonoBehaviour
     private void Update()
     {
         var gm = GameManager.Instance;
-        if (gm == null || !gm.TwoPlayer || !GameManager.IsPlaying) { Release(); Value = 0f; return; }
+        // Active for player 2 on a shared phone, or on player 2's own phone in an online match.
+        if (gm == null || !(gm.LocalTwoPlayer || gm.IsOnlineClient) || !GameManager.IsPlaying) { Release(); Value = 0f; return; }
 
         if (Input.touchCount > 0) HandleTouches();
         else HandleMouse();
@@ -56,7 +57,9 @@ public class TwoPlayerInput : MonoBehaviour
 
     private bool CanStartAt(Vector2 screenPos)
     {
-        if (!IsPlayer2Side(screenPos)) return false;
+        var gm = GameManager.Instance;
+        bool ownPhone = gm != null && gm.IsOnlineClient; // online: the whole screen is player 2's
+        if (!ownPhone && !IsPlayer2Side(screenPos)) return false;
         var stick = TouchJoystick.Instance;
         var gui = new Vector2(screenPos.x, Screen.height - screenPos.y);
         return stick == null || !stick.blockedRect.Contains(gui);

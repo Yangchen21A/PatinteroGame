@@ -36,7 +36,7 @@ public class Tagger : MonoBehaviour
 
     private void Update()
     {
-        if (target == null || !GameManager.IsPlaying) return;
+        if (target == null || !GameManager.IsSimulating) return; // the online tagger phone only displays
 
         Vector3 p = transform.position;
         float current = Coordinate(p);
