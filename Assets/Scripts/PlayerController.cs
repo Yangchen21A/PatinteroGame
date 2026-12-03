@@ -34,6 +34,8 @@ public class PlayerController : MonoBehaviour
         // Top-down game: no gravity, no spinning when bumping into things.
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
+        // Physics runs at 50 Hz but the screen at 60+ Hz: without interpolation the runner stutters.
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
     }
 
     private void Update()
@@ -55,8 +57,16 @@ public class PlayerController : MonoBehaviour
         movement = input;
     }
 
+    private bool restoreInterpolation;
+
     private void FixedUpdate()
     {
+        if (restoreInterpolation)
+        {
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            restoreInterpolation = false;
+        }
+
         Vector2 target = rb.position + movement * moveSpeed * Time.fixedDeltaTime;
 
         if (useBounds)
@@ -90,6 +100,9 @@ public class PlayerController : MonoBehaviour
     {
         movement = Vector2.zero;
         rb.linearVelocity = Vector2.zero;
+        // Interpolation would visibly slide the runner from the old spot; switch it off for this jump.
+        rb.interpolation = RigidbodyInterpolation2D.None;
+        restoreInterpolation = true;
         rb.position = position;
         transform.position = new Vector3(position.x, position.y, transform.position.z);
         if (TryGetComponent(out CharacterAnimator anim)) anim.ResetPose(CharacterAnimator.Facing.Down);

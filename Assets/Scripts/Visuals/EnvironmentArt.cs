@@ -13,7 +13,7 @@ public static class EnvironmentArt
 
     public static void Apply()
     {
-        var renderers = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None);
+        var renderers = Object.FindObjectsByType<SpriteRenderer>();
         foreach (var sr in renderers)
         {
             if (sr.GetComponent<PlayerController>() != null || sr.GetComponent<Tagger>() != null) continue;

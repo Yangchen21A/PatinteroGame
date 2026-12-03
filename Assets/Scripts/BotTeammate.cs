@@ -18,7 +18,7 @@ public class BotTeammate : MonoBehaviour
     [Tooltip("How far from the line the bot waits. Keep it above the tag distance so it looks believable.")]
     public float baitDistance = 0.95f;
     [Tooltip("How far left/right of the centre line the bot baits the tagger.")]
-    public float sideOffset = 3f;
+    public float sideOffset = 3.8f; // beyond the house walls (x +/-3) but still on the lines (x +/-5)
 
     // Set by GameManager.
     [HideInInspector] public Transform player;
@@ -65,8 +65,10 @@ public class BotTeammate : MonoBehaviour
         }
         else
         {
-            // The player is past every line (going into the house or back at the start): wait at the side.
-            goal = new Vector2(centerX + side * sideOffset, Mathf.Clamp(p.y, area.yMin, area.yMax));
+            // The player is past every line (going into the house or back at the start): wait at the side,
+            // already in place for the first line of the way back, and never up against the house.
+            float lowest = lineYs[0] - baitDistance, highest = lineYs[lineYs.Length - 1] + baitDistance;
+            goal = new Vector2(centerX + side * sideOffset, Mathf.Clamp(p.y, lowest, highest));
         }
 
         goal.x = Mathf.Clamp(goal.x, area.xMin, area.xMax);
