@@ -49,6 +49,7 @@ public class GameSettings
     public bool colorblindTaggers = false;// yellow taggers instead of red
     public int difficulty = (int)Difficulty.Normal;
     public bool leftHandedPause = false;  // pause button on the left
+    public bool botTeammate = true;       // AI teammate that lures taggers away (assist option)
 
     // Week 16 (SA6): developer / performance options.
     public int targetFps = 60;

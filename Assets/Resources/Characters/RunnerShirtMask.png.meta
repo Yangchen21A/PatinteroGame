@@ -1,0 +1,982 @@
+fileFormatVersion: 2
+guid: af4ecfdb02495ae48bf0e369720baffb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -445445710914091019
+    second: RunnerShirtMask_0
+  - first:
+      213: 6107232757431490333
+    second: RunnerShirtMask_1
+  - first:
+      213: 7723091420487241519
+    second: RunnerShirtMask_2
+  - first:
+      213: -7874481883692315318
+    second: RunnerShirtMask_3
+  - first:
+      213: 2493628649870383302
+    second: RunnerShirtMask_4
+  - first:
+      213: 6904725578283970519
+    second: RunnerShirtMask_5
+  - first:
+      213: 1392148948476607215
+    second: RunnerShirtMask_6
+  - first:
+      213: -2224775918930253031
+    second: RunnerShirtMask_7
+  - first:
+      213: 4193662282688844554
+    second: RunnerShirtMask_8
+  - first:
+      213: -8369909694323304844
+    second: RunnerShirtMask_9
+  - first:
+      213: -4801718044582842294
+    second: RunnerShirtMask_10
+  - first:
+      213: -5542982969154137823
+    second: RunnerShirtMask_11
+  - first:
+      213: -6621536909734091597
+    second: RunnerShirtMask_12
+  - first:
+      213: 3166370623482883523
+    second: RunnerShirtMask_13
+  - first:
+      213: 8542290345369266343
+    second: RunnerShirtMask_14
+  - first:
+      213: -1245966522049289863
+    second: RunnerShirtMask_15
+  - first:
+      213: 4912026463219989250
+    second: RunnerShirtMask_16
+  - first:
+      213: -1999678383654578455
+    second: RunnerShirtMask_17
+  - first:
+      213: 6727975462491752475
+    second: RunnerShirtMask_18
+  - first:
+      213: -6198213489881244481
+    second: RunnerShirtMask_19
+  - first:
+      213: 5173916562288441252
+    second: RunnerShirtMask_20
+  - first:
+      213: -588168655603150333
+    second: RunnerShirtMask_21
+  - first:
+      213: 8409992664769474004
+    second: RunnerShirtMask_22
+  - first:
+      213: 2030546374493076886
+    second: RunnerShirtMask_23
+  - first:
+      213: 5417280533355375637
+    second: RunnerShirtMask_24
+  - first:
+      213: -6418596832364540786
+    second: RunnerShirtMask_25
+  - first:
+      213: 625419405441046832
+    second: RunnerShirtMask_26
+  - first:
+      213: 1581198328802383320
+    second: RunnerShirtMask_27
+  - first:
+      213: -5098175131980354275
+    second: RunnerShirtMask_28
+  - first:
+      213: 5934392923429204811
+    second: RunnerShirtMask_29
+  - first:
+      213: -1142091744824681992
+    second: RunnerShirtMask_30
+  - first:
+      213: -5488721298213503437
+    second: RunnerShirtMask_31
+  - first:
+      213: -9085868454612729422
+    second: RunnerShirtMask_32
+  - first:
+      213: 2624398050016797719
+    second: RunnerShirtMask_33
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: RunnerShirtMask_0
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 912
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f78e3a6c7571d9f0800000000000000
+      internalID: -445445710914091019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_1
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 881
+        width: 118
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d17555bd5df31c450800000000000000
+      internalID: 6107232757431490333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_2
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 904
+        width: 11
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2f420e6abeed2b60800000000000000
+      internalID: 7723091420487241519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_3
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 843
+        width: 134
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4d4544927838b290800000000000000
+      internalID: -7874481883692315318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_4
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 850
+        width: 137
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c8d2459b062b9220800000000000000
+      internalID: 2493628649870383302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_5
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 849
+        width: 129
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7df6b25a45382df50800000000000000
+      internalID: 6904725578283970519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_6
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 838
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: feab16cb718e15310800000000000000
+      internalID: 1392148948476607215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_7
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 566
+        width: 122
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91ba15fc6120021e0800000000000000
+      internalID: -2224775918930253031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_8
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 660
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a035f9b80a1e23a30800000000000000
+      internalID: 4193662282688844554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_9
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 615
+        width: 135
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 476d2cb8a7b18db80800000000000000
+      internalID: -8369909694323304844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_10
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 656
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a407e0901eedc5db0800000000000000
+      internalID: -4801718044582842294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_11
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 575
+        width: 132
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12117878b5e5313b0800000000000000
+      internalID: -5542982969154137823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_12
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 629
+        width: 11
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b4692453439b14a0800000000000000
+      internalID: -6621536909734091597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_13
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 562
+        width: 109
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cdedef4e4531fb20800000000000000
+      internalID: 3166370623482883523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_14
+      rect:
+        serializedVersion: 2
+        x: 718
+        y: 660
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a8ebf36fcf4c8670800000000000000
+      internalID: 8542290345369266343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_15
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 302
+        width: 86
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9712933bc0075bee0800000000000000
+      internalID: -1245966522049289863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_16
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 316
+        width: 108
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20bbb831b060b2440800000000000000
+      internalID: 4912026463219989250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_17
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 296
+        width: 78
+        height: 114
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e6dd35da17bf34e0800000000000000
+      internalID: -1999678383654578455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_18
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 294
+        width: 78
+        height: 119
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b188d5b69029e5d50800000000000000
+      internalID: 6727975462491752475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_19
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 372
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbc1895aba58bf9a0800000000000000
+      internalID: -6198213489881244481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_20
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 295
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a776b863b17dc740800000000000000
+      internalID: 5173916562288441252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_21
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 295
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30251c659b766d7f0800000000000000
+      internalID: -588168655603150333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_22
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 294
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dda93345cb46b470800000000000000
+      internalID: 8409992664769474004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_23
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 298
+        width: 29
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69dfd975b23fd2c10800000000000000
+      internalID: 2030546374493076886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_24
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 95
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51c294f61fb0e2b40800000000000000
+      internalID: 5417280533355375637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_25
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 15
+        width: 82
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8cc67a20309ce6a0800000000000000
+      internalID: -6418596832364540786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_26
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 77
+        width: 81
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03913f8b2afeda800800000000000000
+      internalID: 625419405441046832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_27
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 37
+        width: 87
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d515b3a08b81f510800000000000000
+      internalID: 1581198328802383320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_28
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 57
+        width: 88
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1da49f8ab4af39b0800000000000000
+      internalID: -5098175131980354275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_29
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 26
+        width: 69
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b43f69e0ce23b5250800000000000000
+      internalID: 5934392923429204811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_30
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 23
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f991d0fb997620f0800000000000000
+      internalID: -1142091744824681992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_31
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 33
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33efcdc4f0524d3b0800000000000000
+      internalID: -5488721298213503437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_32
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 23
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b181ee87c288e180800000000000000
+      internalID: -9085868454612729422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RunnerShirtMask_33
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 33
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 714aa703f1cbb6420800000000000000
+      internalID: 2624398050016797719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

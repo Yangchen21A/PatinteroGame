@@ -19,7 +19,8 @@ public class GameManager : MonoBehaviour
     [Header("Rules")]
     public int startingLives = 3;
     public int pointsToWin = 6;
-    public float tagDistance = 0.9f;
+    [Tooltip("Centre-to-centre distance at which a tagger catches the runner (about where the two bodies touch).")]
+    public float tagDistance = 0.75f;
     public float invulnerableTime = 1.5f;
     [Tooltip("How far past the outer line the runner must go to score.")]
     public float goalMargin = 0.6f;
@@ -29,6 +30,7 @@ public class GameManager : MonoBehaviour
     public float taggerSpeedPerPoint = 0.25f;
     public Color taggerColor = new Color(1f, 0.35f, 0.35f);
     public Color colorblindTaggerColor = new Color(1f, 0.85f, 0f);
+    public Color botColor = new Color(0.2f, 0.85f, 0.35f);
 
     [Header("Scene object names")]
     public string[] horizontalLineNames = { "HorizontalLine1", "HorizontalLine2", "HorizontalLine3" };
@@ -59,6 +61,7 @@ public class GameManager : MonoBehaviour
     private PlayerController player;
     private Vector2 playerStart;
     private readonly List<Tagger> taggers = new List<Tagger>();
+    private BotTeammate bot;
     private float topLineY;
     private float bottomLineY;
     private float topGoalY;    // runner (sprite centre) must get above this to score going UP
@@ -109,6 +112,10 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        // Graphics: paint the scenery (keeps every object's bounds) and animate the runner.
+        EnvironmentArt.Apply();
+        if (!player.TryGetComponent(out CharacterAnimator _)) player.gameObject.AddComponent<CharacterAnimator>();
+
         _ = GameServices.Save; // load profile + settings early
         playerStart = player.transform.position;
         SetupCourt();
@@ -143,7 +150,8 @@ public class GameManager : MonoBehaviour
             SpawnTagger(Tagger.LineAxis.Horizontal, line.center, line.min.x, line.max.x);
         }
 
-        if (TryGetBounds(centerLineName, out Bounds center))
+        bool hasCenter = TryGetBounds(centerLineName, out Bounds center);
+        if (hasCenter)
             SpawnTagger(Tagger.LineAxis.Vertical, center.center, bottomLineY, topLineY);
 
         // Keep the runner inside the playing field.
@@ -163,6 +171,50 @@ public class GameManager : MonoBehaviour
 
         // The house at the top is the goal: its walls are solid, so the only way "up" is through the door.
         hasDoor = SetupHouse();
+
+        // Bot teammate that lures taggers away from the player.
+        var lineYs = lines.ConvertAll(l => l.center.y);
+        lineYs.Sort();
+        SpawnBot(lineYs.ToArray(), hasCenter ? center.center.x : 0f);
+    }
+
+    private void SpawnBot(float[] lineYs, float centerX)
+    {
+        var go = new GameObject("Bot Teammate");
+        go.transform.position = new Vector3(playerStart.x + 1.6f, playerStart.y, player.transform.position.z + 0.05f);
+        go.transform.localScale = player.transform.lossyScale;
+
+        var sr = go.AddComponent<SpriteRenderer>();
+        if (player.SpriteRenderer != null)
+        {
+            sr.sprite = player.SpriteRenderer.sprite;
+            sr.sharedMaterial = player.SpriteRenderer.sharedMaterial;
+            sr.sortingLayerID = player.SpriteRenderer.sortingLayerID;
+            sr.sortingOrder = player.SpriteRenderer.sortingOrder - 2; // shirt layer goes at -1
+        }
+
+        var anim = go.AddComponent<CharacterAnimator>();
+        if (player.TryGetComponent(out CharacterAnimator playerAnim)) anim.pixelsPerUnit = playerAnim.pixelsPerUnit;
+        anim.EnableShirtLayer();
+        if (anim.HasShirtLayer) anim.SetShirtColor(botColor);
+        else sr.color = botColor;
+
+        bot = go.AddComponent<BotTeammate>();
+        bot.player = player.transform;
+        bot.lineYs = lineYs;
+        bot.centerX = centerX;
+        bot.area = player.useBounds ? player.bounds : Rect.MinMaxRect(-7f, -4.5f, 7f, 4.5f);
+        bot.SetHome(go.transform.position);
+        ApplyBotSetting();
+    }
+
+    /// <summary>Shows / hides the bot teammate and tells the taggers about it (Settings > Bot teammate).</summary>
+    public void ApplyBotSetting()
+    {
+        if (bot == null) return;
+        bool on = GameServices.Settings.botTeammate;
+        bot.gameObject.SetActive(on);
+        foreach (var t in taggers) t.decoy = on ? bot.transform : null;
     }
 
     /// <summary>
@@ -205,9 +257,14 @@ public class GameManager : MonoBehaviour
             sr.sprite = player.SpriteRenderer.sprite;
             sr.sharedMaterial = player.SpriteRenderer.sharedMaterial;
             sr.sortingLayerID = player.SpriteRenderer.sortingLayerID;
-            sr.sortingOrder = player.SpriteRenderer.sortingOrder - 1;
+            sr.sortingOrder = player.SpriteRenderer.sortingOrder - 2; // its shirt layer goes at -1
         }
         sr.color = taggerColor;
+
+        // Same walk animation as the runner, with a separately tinted shirt (see Tagger.ApplyVisuals).
+        var anim = go.AddComponent<CharacterAnimator>();
+        if (player.TryGetComponent(out CharacterAnimator playerAnim)) anim.pixelsPerUnit = playerAnim.pixelsPerUnit;
+        anim.EnableShirtLayer();
 
         var tagger = go.AddComponent<Tagger>();
         tagger.axis = axis;
@@ -244,6 +301,7 @@ public class GameManager : MonoBehaviour
         Run = null;
         player.Teleport(playerStart);
         foreach (var t in taggers) t.ResetToHome();
+        if (bot != null) bot.ResetToHome();
         SetState(State.Menu);
     }
 
@@ -271,6 +329,7 @@ public class GameManager : MonoBehaviour
             t.speed = taggerBaseSpeed * speedMultiplier;
             t.ResetToHome();
         }
+        if (bot != null) bot.ResetToHome();
         ApplyVisualSettings();
         SetState(State.Ready);
     }
@@ -386,6 +445,7 @@ public class GameManager : MonoBehaviour
         Sfx.Play(Sfx.Sound.Tagged);
         player.Teleport(playerStart);
         foreach (var t in taggers) t.ResetToHome();
+        if (bot != null) bot.ResetToHome();
         invulnerableUntil = Time.time + invulnerableTime;
         Flash("TAGGED! Back to the start.");
     }

@@ -10,12 +10,16 @@
 | **Repository** | _URL_ |
 | **Current version / commit** | _1.0.0_ / _commit ID_ (update weekly) |
 
-A pixel-art digital version of **Patintero**, the Filipino street game. You are the runner: cross every line to the top of the court and back without being touched by the taggers, who may only move along their lines.
+A pixel-art digital version of **Patintero**, the Filipino street game. You are the runner: cross every guard line, walk **into the house door** at the top, then run back to the start, without being touched by the taggers, who may only move along their lines.
+
+- The house walls are solid; the door is the only way in, and stepping into it scores the "up" point.
+- The grass between two lines is a safe gap: wait there for an opening, then dash.
+- A green **bot teammate** waits by your next line, on the other side, and lures the tagger away (taggers chase whichever runner is closest to their line). It can't be tagged or score; turn it off in Settings.
 
 ## Install
 - **APK:** copy `Espinocilla_Patintero_v<version>.apk` to an Android phone → allow "Install unknown apps" → install.
 - **Editor:** open the folder with Unity 6000.6.3f1 → open `Assets/Scenes/Game.unity` → Play.
-- **Build:** first add **Android SDK & NDK Tools** and **OpenJDK** in Unity Hub (Installs > 6000.6.3f1 > Add modules). Then File > Build Profiles → Android → Switch Platform → menu **Patintero > Build Android APK** (output in `Builds/`). Release Player Settings (name, package id, version, landscape, IL2CPP ARM64, icon) are applied automatically by `Assets/Editor/ReleaseSettings.cs`.
+- **Build:** first add **Android SDK & NDK Tools** and **OpenJDK** in Unity Hub (Installs > 6000.6.3f1 > Add modules). Then File > Build Profiles → Android → Switch Platform → menu **Patintero > Build Android APK** (output in `Builds/`). Command line (editor closed, or on a copy of the project): `Unity.exe -batchmode -quit -projectPath <dir> -buildTarget Android -executeMethod BuildScript.BuildAndroidCommandLine [-androidSdk <dir>] [-androidNdk <dir>] [-androidJdk <dir>] [-apkOutDir <dir>]`. Release Player Settings (name, package id, version, landscape, IL2CPP ARM64, icon) are applied automatically by `Assets/Editor/ReleaseSettings.cs`.
 
 ## Controls
 | Action | Phone | Keyboard |

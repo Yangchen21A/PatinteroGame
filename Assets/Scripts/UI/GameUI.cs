@@ -270,6 +270,8 @@ public class GameUI : MonoBehaviour
             "1. Start at the bottom of the court. Get past every line and run INTO THE HOUSE DOOR at the top.\n" +
             "2. Then run back DOWN to the start. Each trip (door or start) = 1 point. The house walls are solid: only the door lets you in.\n" +
             "3. Taggers (red, or yellow in colour-blind mode) guard the lines. They can only move ALONG their line.\n" +
+            "   The grass between two lines is safe: stop there, let the tagger move away, then dash across.\n" +
+            "   Your GREEN teammate (bot) waits by the next line on the other side to lure the tagger away. (Settings: Bot teammate)\n" +
             "4. If a tagger touches you (inside its ring) you lose a life and go back to the start.\n" +
             "5. Score " + gm.pointsToWin + " points to win. Taggers get faster after every point.\n\n" +
             "CONTROLS\nPhone: touch anywhere and drag to move (a joystick appears under your finger). Tap II to pause.\n" +
@@ -314,6 +316,12 @@ public class GameUI : MonoBehaviour
             gm.ApplyVisualSettings();
         }
         s.leftHandedPause = Toggle("Pause button on the left", s.leftHandedPause);
+        bool bot = Toggle("Bot teammate (green) lures taggers away", s.botTeammate);
+        if (bot != s.botTeammate)
+        {
+            s.botTeammate = bot;
+            gm.ApplyBotSetting();
+        }
 
         Space();
         GUILayout.Label("Player data", label);

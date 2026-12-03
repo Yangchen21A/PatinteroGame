@@ -92,5 +92,6 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
         rb.position = position;
         transform.position = new Vector3(position.x, position.y, transform.position.z);
+        if (TryGetComponent(out CharacterAnimator anim)) anim.ResetPose(CharacterAnimator.Facing.Down);
     }
 }

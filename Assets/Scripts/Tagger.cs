@@ -14,10 +14,15 @@ public class Tagger : MonoBehaviour
     public float max;          // highest x (horizontal) or y (vertical) it may reach
     public float speed = 2.4f;
     public Transform target;
+    [Tooltip("Optional second runner (the bot teammate). The tagger follows whichever runner is closer to its line.")]
+    public Transform decoy;
+    [Tooltip("How much closer the other runner must be before the tagger switches to it (stops jittering).")]
+    public float switchMargin = 0.15f;
 
     [Tooltip("Seconds of delay before reacting to the runner's movement.")]
     public float reactionTime = 0.15f;
 
+    private Transform following;
     private float trackedTarget;
     private Vector3 homePosition;
     private SpriteRenderer ring;
@@ -34,7 +39,7 @@ public class Tagger : MonoBehaviour
         if (target == null || !GameManager.IsPlaying) return;
 
         // Delayed tracking so a quick runner can fake the tagger out.
-        float wanted = Coordinate(target.position);
+        float wanted = Coordinate(ChooseTarget().position);
         float lerp = reactionTime <= 0f ? 1f : Time.deltaTime / reactionTime;
         trackedTarget = Mathf.Lerp(trackedTarget, wanted, Mathf.Clamp01(lerp));
 
@@ -46,10 +51,30 @@ public class Tagger : MonoBehaviour
         transform.position = p;
     }
 
+    /// <summary>The runner (player or bot) closest to this tagger's line, with hysteresis.</summary>
+    private Transform ChooseTarget()
+    {
+        if (decoy == null || !decoy.gameObject.activeInHierarchy) return following = target;
+        if (following != target && following != decoy) following = target;
+
+        float dTarget = DistanceToLine(target.position);
+        float dDecoy = DistanceToLine(decoy.position);
+        Transform other = following == target ? decoy : target;
+        float dFollowing = following == target ? dTarget : dDecoy;
+        float dOther = following == target ? dDecoy : dTarget;
+        if (dOther + switchMargin < dFollowing) following = other;
+        return following;
+    }
+
+    private float DistanceToLine(Vector3 v) =>
+        axis == LineAxis.Horizontal ? Mathf.Abs(v.y - homePosition.y) : Mathf.Abs(v.x - homePosition.x);
+
     public void ResetToHome()
     {
+        following = target;
         transform.position = homePosition;
         trackedTarget = Coordinate(homePosition);
+        if (TryGetComponent(out CharacterAnimator anim)) anim.ResetPose(CharacterAnimator.Facing.Down);
     }
 
     /// <summary>
@@ -58,7 +83,10 @@ public class Tagger : MonoBehaviour
     /// </summary>
     public void ApplyVisuals(Color color, bool showRing, float tagRadius)
     {
-        if (TryGetComponent(out SpriteRenderer sr)) sr.color = color;
+        // With the animated sprite only the shirt takes the colour; otherwise tint the whole sprite.
+        bool hasShirt = TryGetComponent(out CharacterAnimator anim) && anim.HasShirtLayer;
+        if (hasShirt) anim.SetShirtColor(color);
+        if (TryGetComponent(out SpriteRenderer sr)) sr.color = hasShirt ? Color.white : color;
 
         if (ring == null)
         {
